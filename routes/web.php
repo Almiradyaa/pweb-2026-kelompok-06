@@ -9,7 +9,7 @@ Route::get('/', function () {
     return view('landing');
 })->name('home');
 
-// Halaman Katalog & Detail Buku
+// Halaman Katalog & Detail Buku (Sisi Anggota / Pengunjung)
 Route::get('/katalog', function () {
     return view('catalog');
 })->name('katalog');
@@ -23,10 +23,11 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-// Rute Kelola Profil & Peminjaman Pengguna Login
+// Rute Profil & Peminjaman Pengguna Login
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::get('/pinjam-detail', function () {
         return view('pinjam-detail');
