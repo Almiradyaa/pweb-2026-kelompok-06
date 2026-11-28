@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BukuController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PustakawanDashboardController;
 
 // Halaman Beranda / Landing Page (batabutu)
 Route::get('/', function () {
@@ -48,8 +49,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 });
 
-// Rute CRUD Buku khusus untuk Pustakawan
+// Rute Dashboard dan CRUD Buku khusus untuk Pustakawan
 Route::middleware(['auth', 'role:pustakawan'])->group(function () {
+    Route::get('/pustakawan/dashboard', [PustakawanDashboardController::class, 'index'])
+        ->name('pustakawan.dashboard');
+
     Route::resource('buku', BukuController::class);
 });
 
