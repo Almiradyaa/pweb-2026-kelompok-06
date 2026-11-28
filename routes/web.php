@@ -133,3 +133,25 @@ Route::get('/preview-pustakawan-ubah-profil', function () {
 Route::get('/preview-pustakawan-ubah-email', function () {
     return view('pustakawan.ubah-email');
 });
+
+Route::get('/preview-pustakawan-ubah-email-otp', function () {
+    return view('pustakawan.ubah-email-otp');
+});
+
+Route::get('/preview-pustakawan-ubah-kata-sandi', function () {
+    return view('pustakawan.ubah-kata-sandi');
+});
+
+Route::get('/preview-pustakawan-hapus-akun', function () {
+    return view('pustakawan.hapus-akun', [
+        'userName' => 'Emma',
+    ]);
+});
+
+Route::get('/preview-pustakawan-antrean', function () {
+    return view('pustakawan.antrean');
+});
+
+Route::get('/preview-pustakawan-tambah-buku', function () {
+    return view('pustakawan.tambah-buku');
+});

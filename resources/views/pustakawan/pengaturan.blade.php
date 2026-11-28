@@ -1,5 +1,9 @@
 @php
     $backUrl = $backUrl ?? url('/preview-pustakawan-verifikasi');
+    $ubahProfilUrl = $ubahProfilUrl ?? url('/preview-pustakawan-ubah-profil');
+    $ubahEmailUrl = $ubahEmailUrl ?? url('/preview-pustakawan-ubah-email');
+    $ubahSandiUrl = $ubahSandiUrl ?? url('/preview-pustakawan-ubah-kata-sandi');
+    $hapusAkunUrl = $hapusAkunUrl ?? url('/preview-pustakawan-hapus-akun');
     $logoutUrl = $logoutUrl ?? url('/preview-landing');
 @endphp
 
@@ -11,6 +15,15 @@
     <title>batabutu — Pengaturan Pustakawan</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
+        .settings-center-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 28rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
         .settings-actions-stack {
             width: 100%;
             max-width: 28rem;
@@ -21,6 +34,7 @@
         }
 
         .settings-pill-primary {
+            display: block;
             width: 100%;
             padding: 0.625rem 1.5rem;
             border-radius: 9999px;
@@ -31,6 +45,7 @@
             font-weight: 500;
             line-height: 1.25rem;
             text-align: center;
+            text-decoration: none;
             cursor: pointer;
             box-sizing: border-box;
         }
@@ -52,6 +67,7 @@
             line-height: 1.25rem;
             text-align: center;
             text-decoration: none;
+            cursor: pointer;
             box-sizing: border-box;
         }
 
@@ -60,6 +76,7 @@
         }
 
         .settings-delete-link {
+            display: inline-block;
             margin-top: 0.25rem;
             border: none;
             background: transparent;
@@ -67,7 +84,128 @@
             font-size: 0.75rem;
             font-weight: 500;
             text-decoration: underline;
+            text-underline-offset: 2px;
             cursor: pointer;
+        }
+
+        /* Kapsul Toast Feedback di Tengah */
+        .glass-feedback-pill {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 40;
+            width: 100%;
+            max-width: 19.5rem;
+            padding: 1.05rem 1.35rem;
+            border-radius: 9999px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(226, 232, 240, 0.82) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 12px 30px rgba(44, 62, 80, 0.16);
+            color: #0F172A;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-align: left;
+            box-sizing: border-box;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .glass-feedback-pill.is-visible {
+            opacity: 1;
+        }
+
+        /* Dialog Konfirmasi Kaca Buram (Keluar) */
+        .glass-overlay-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-overlay-layer.is-open {
+            display: flex;
+        }
+
+        .glass-confirm-card {
+            width: 100%;
+            max-width: 19.5rem;
+            padding: 1.25rem 1.25rem 1.15rem;
+            border-radius: 1.75rem;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(226, 232, 240, 0.82) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 12px 32px rgba(44, 62, 80, 0.16);
+            text-align: left;
+            box-sizing: border-box;
+        }
+
+        .glass-confirm-title {
+            margin: 0;
+            font-size: 0.9375rem;
+            font-weight: 700;
+            color: #1E293B;
+        }
+
+        .glass-confirm-desc {
+            margin: 0.5rem 0 1.1rem;
+            font-size: 0.875rem;
+            font-weight: 400;
+            color: #1E293B;
+            line-height: 1.4;
+        }
+
+        .glass-confirm-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .glass-btn-danger {
+            display: block;
+            width: 100%;
+            padding: 0.625rem 1rem;
+            border-radius: 9999px;
+            border: none;
+            background: rgba(148, 163, 184, 0.24);
+            color: #E11D48;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+
+        .glass-btn-danger:hover {
+            background: rgba(148, 163, 184, 0.34);
+        }
+
+        .glass-btn-cancel {
+            display: block;
+            width: 100%;
+            padding: 0.625rem 1rem;
+            border-radius: 9999px;
+            border: none;
+            background: rgba(148, 163, 184, 0.22);
+            color: #0F172A;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+
+        .glass-btn-cancel:hover {
+            background: rgba(148, 163, 184, 0.32);
         }
     </style>
 </head>
@@ -109,81 +247,53 @@
         </div>
     </header>
 
-    {{-- Daftar Tombol Aksi di Tengah --}}
-    <main class="flex-1 w-full flex flex-col items-center justify-center px-4 pb-14">
-        <div class="settings-actions-stack">
-            <button
-                type="button"
-                data-open-sheet="modal-profil"
-                class="settings-pill-primary transition"
-            >
-                Ubah profil
-            </button>
+    {{-- Daftar Tombol Aksi + Kapsul Feedback --}}
+    <main class="flex-1 w-full flex flex-col items-center justify-center px-4 pt-1 sm:pt-6 pb-10">
+        <div class="settings-center-wrap">
+            <div class="settings-actions-stack">
+                <a href="{{ $ubahProfilUrl }}" class="settings-pill-primary transition">
+                    Ubah profil
+                </a>
 
-            <button
-                type="button"
-                data-open-sheet="modal-email"
-                class="settings-pill-primary transition"
-            >
-                Ubah email
-            </button>
+                <a href="{{ $ubahEmailUrl }}" class="settings-pill-primary transition">
+                    Ubah email
+                </a>
 
-            <button
-                type="button"
-                data-open-sheet="modal-sandi"
-                class="settings-pill-primary transition"
-            >
-                Ubah kata sandi
-            </button>
+                <a href="{{ $ubahSandiUrl }}" class="settings-pill-primary transition">
+                    Ubah kata sandi
+                </a>
 
-            <a
-                href="{{ $logoutUrl }}"
-                class="settings-pill-logout transition"
-            >
-                Keluar
-            </a>
+                <button
+                    id="btn-open-logout"
+                    type="button"
+                    class="settings-pill-logout transition"
+                >
+                    Keluar
+                </button>
 
-            <button
-                type="button"
-                data-open-sheet="modal-hapus"
-                class="settings-delete-link transition"
-            >
-                Hapus akun
-            </button>
+                <a href="{{ $hapusAkunUrl }}" class="settings-delete-link transition">
+                    Hapus akun
+                </a>
+            </div>
+
+            {{-- Kapsul Toast Feedback --}}
+            <div id="glass-feedback-toast" class="glass-feedback-pill" role="status" aria-live="polite">
+                Berhasil mengubah email.
+            </div>
         </div>
-
-        <p
-            id="settings-toast"
-            class="hidden mt-5 px-5 py-2.5 rounded-full bg-white border border-slate-100 shadow-md text-xs font-semibold text-[#2C3E50]"
-        ></p>
     </main>
 
-    {{-- Modal Sederhana untuk Pratinjau Aksi Pengaturan --}}
-    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/20 px-4">
-        <div class="w-full max-w-sm rounded-2xl bg-white border border-slate-100 shadow-xl p-6 space-y-4">
-            <h2 id="settings-modal-title" class="text-sm sm:text-base font-bold text-[#2C3E50]"></h2>
-            <p id="settings-modal-desc" class="text-xs text-slate-600 leading-relaxed"></p>
-            <div id="settings-modal-input-wrap" class="hidden">
-                <input
-                    id="settings-modal-input"
-                    type="text"
-                    class="w-full px-3.5 py-2 rounded-full border border-slate-300 text-xs sm:text-sm text-[#2C3E50] focus:outline-none focus:ring-2 focus:ring-[#D8B584]/50"
-                >
-            </div>
-            <div class="flex items-center justify-end gap-2 pt-2">
-                <button
-                    id="settings-modal-cancel"
-                    type="button"
-                    class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#2C3E50] cursor-pointer"
-                >
+    {{-- Dialog Konfirmasi Kaca Buram (Keluar) --}}
+    <div id="glass-logout-overlay" class="glass-overlay-layer" role="dialog" aria-modal="true" aria-labelledby="logout-modal-title">
+        <div class="glass-confirm-card">
+            <h2 id="logout-modal-title" class="glass-confirm-title">Keluar?</h2>
+            <p class="glass-confirm-desc">Yakin ingin keluar?</p>
+            <div class="glass-confirm-actions">
+                <a href="{{ $logoutUrl }}" class="glass-btn-danger">
+                    Ya
+                </a>
+                <button id="logout-modal-cancel" type="button" class="glass-btn-cancel">
                     Batal
-                </button>
-                <button
-                    id="settings-modal-confirm"
-                    type="button"
-                    class="px-4 py-2 rounded-full bg-[#465362] hover:bg-[#384350] text-xs font-semibold text-white cursor-pointer"
-                >
-                    Simpan
                 </button>
             </div>
         </div>
@@ -191,102 +301,45 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const modal = document.getElementById('settings-modal');
-            const titleEl = document.getElementById('settings-modal-title');
-            const descEl = document.getElementById('settings-modal-desc');
-            const inputWrap = document.getElementById('settings-modal-input-wrap');
-            const inputEl = document.getElementById('settings-modal-input');
-            const cancelBtn = document.getElementById('settings-modal-cancel');
-            const confirmBtn = document.getElementById('settings-modal-confirm');
-            const toastEl = document.getElementById('settings-toast');
+            const logoutOverlay = document.getElementById('glass-logout-overlay');
+            const openLogoutBtn = document.getElementById('btn-open-logout');
+            const cancelLogoutBtn = document.getElementById('logout-modal-cancel');
+            const toastEl = document.getElementById('glass-feedback-toast');
 
-            let currentMode = null;
+            function openLogoutDialog() {
+                logoutOverlay?.classList.add('is-open');
+            }
 
-            const config = {
-                'modal-profil': {
-                    title: 'Ubah profil',
-                    desc: 'Perbarui nama tampilan pustakawan.',
-                    placeholder: 'Nama pustakawan...',
-                    inputType: 'text',
-                    confirmLabel: 'Simpan',
-                    toast: 'Profil pustakawan diperbarui.',
-                },
-                'modal-email': {
-                    title: 'Ubah email',
-                    desc: 'Masukkan alamat email kerja baru.',
-                    placeholder: 'email@batabutu.id',
-                    inputType: 'email',
-                    confirmLabel: 'Simpan',
-                    toast: 'Email kerja diperbarui.',
-                },
-                'modal-sandi': {
-                    title: 'Ubah kata sandi',
-                    desc: 'Masukkan kata sandi baru untuk akun pustakawan.',
-                    placeholder: 'Kata sandi baru...',
-                    inputType: 'password',
-                    confirmLabel: 'Simpan',
-                    toast: 'Kata sandi diperbarui.',
-                },
-                'modal-hapus': {
-                    title: 'Hapus akun',
-                    desc: 'Tindakan ini akan menghapus akun pustakawan secara permanen.',
-                    placeholder: '',
-                    inputType: 'text',
-                    confirmLabel: 'Hapus',
-                    toast: 'Permintaan hapus akun dicatat.',
-                },
+            function closeLogoutDialog() {
+                logoutOverlay?.classList.remove('is-open');
+            }
+
+            openLogoutBtn?.addEventListener('click', openLogoutDialog);
+            cancelLogoutBtn?.addEventListener('click', closeLogoutDialog);
+
+            logoutOverlay?.addEventListener('click', (e) => {
+                if (e.target === logoutOverlay) closeLogoutDialog();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeLogoutDialog();
+            });
+
+            const params = new URLSearchParams(window.location.search);
+            const feedbackKey = params.get('feedback');
+            const feedbackMessages = {
+                email: 'Berhasil mengubah email.',
+                profil: 'Berhasil mengubah profil.',
+                sandi: 'Berhasil mengubah kata sandi.',
             };
 
-            function openModal(mode) {
-                const item = config[mode];
-                if (!item || !modal) return;
-                currentMode = mode;
-                titleEl.textContent = item.title;
-                descEl.textContent = item.desc;
-                confirmBtn.textContent = item.confirmLabel;
-
-                if (mode === 'modal-hapus') {
-                    inputWrap.classList.add('hidden');
-                } else {
-                    inputWrap.classList.remove('hidden');
-                    inputEl.type = item.inputType;
-                    inputEl.placeholder = item.placeholder;
-                    inputEl.value = '';
-                }
-
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
+            if (feedbackKey && toastEl) {
+                toastEl.textContent = feedbackMessages[feedbackKey] || feedbackKey;
+                toastEl.classList.add('is-visible');
+                setTimeout(() => {
+                    toastEl.classList.remove('is-visible');
+                }, 2600);
             }
-
-            function closeModal() {
-                if (!modal) return;
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-                currentMode = null;
-            }
-
-            function showToast(msg) {
-                if (!toastEl) return;
-                toastEl.textContent = msg;
-                toastEl.classList.remove('hidden');
-                setTimeout(() => toastEl.classList.add('hidden'), 1800);
-            }
-
-            document.querySelectorAll('[data-open-sheet]').forEach((btn) => {
-                btn.addEventListener('click', () => openModal(btn.dataset.openSheet));
-            });
-
-            cancelBtn?.addEventListener('click', closeModal);
-            modal?.addEventListener('click', (e) => {
-                if (e.target === modal) closeModal();
-            });
-
-            confirmBtn?.addEventListener('click', () => {
-                if (!currentMode) return;
-                const msg = config[currentMode]?.toast || 'Perubahan disimpan.';
-                closeModal();
-                showToast(msg);
-            });
         });
     </script>
 </body>
