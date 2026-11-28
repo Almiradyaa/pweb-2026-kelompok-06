@@ -41,6 +41,7 @@
             background-color: #FFFFFF;
             color: #2C3E50;
             overflow-x: hidden;
+            font-family: 'Poppins', sans-serif;
         }
 
         .pustakawan-sidebar {
@@ -114,13 +115,18 @@
 
         .pustakawan-nav-link:hover,
         .pustakawan-nav-link:focus-visible {
-            color: #2563EB;
+            color: #FFFFFF;
+            background-color: rgba(255, 255, 255, 0.28);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
         }
 
         .pustakawan-nav-link:active,
         .pustakawan-nav-link.is-active {
-            color: #1D4ED8;
-            background-color: rgba(255, 255, 255, 0.28);
+            color: #2563EB;
+            background-color: rgba(255, 255, 255, 0.34);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
         }
 
         .pustakawan-main {
@@ -204,13 +210,13 @@
         .antrean-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.8125rem;
+            font-size: 1rem;
             color: #2C3E50;
         }
 
         .antrean-table thead th {
             text-align: left;
-            font-weight: 700;
+            font-weight: 850;
             color: #1E293B;
             padding: 0.65rem 1rem 0.85rem;
             border-bottom: 1.5px solid #D9D68A;
@@ -232,7 +238,7 @@
             padding-left: 1rem;
             list-style-type: disc;
             line-height: 1.55;
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             color: #334155;
         }
 
@@ -318,7 +324,7 @@
                         class="w-12 h-12 object-contain shrink-0"
                         onerror="this.style.display='none'"
                     >
-                    <h1 class="text-2xl sm:text-[26px] font-bold text-[#2C3E50]">
+                    <h1 class="text-2xl sm:text-[26px] font-black text-[#2C3E50]">
                         Antrean
                     </h1>
                 </div>

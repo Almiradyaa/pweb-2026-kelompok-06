@@ -33,6 +33,7 @@
             background-color: #FFFFFF;
             color: #2C3E50;
             overflow-x: hidden;
+            font-family: 'Poppins', sans-serif;
         }
 
         .pustakawan-sidebar {
@@ -106,13 +107,18 @@
 
         .pustakawan-nav-link:hover,
         .pustakawan-nav-link:focus-visible {
-            color: #2563EB;
+            color: #FFFFFF;
+            background-color: rgba(255, 255, 255, 0.28);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
         }
 
         .pustakawan-nav-link:active,
         .pustakawan-nav-link.is-active {
-            color: #1D4ED8;
-            background-color: rgba(255, 255, 255, 0.28);
+            color: #2563EB;
+            background-color: rgba(255, 255, 255, 0.34);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
         }
 
         .pustakawan-main {
@@ -524,7 +530,7 @@
                         style="width: 3rem; height: 3rem; object-fit: contain; flex-shrink: 0; display: block;"
                         onerror="this.style.display='none'"
                     >
-                    <h1 style="margin: 0; font-size: 1.625rem; font-weight: 700; color: #2C3E50; line-height: 1.2;">
+                    <h1 style="margin: 0; font-size: 1.625rem; font-weight: 900; color: #2C3E50; line-height: 1.2;">
                         Tambah Buku
                     </h1>
                 </div>

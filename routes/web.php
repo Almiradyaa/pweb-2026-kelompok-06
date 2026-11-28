@@ -191,4 +191,24 @@ Route::get('/preview-pustakawan-tambah-buku', function () {
     return view('pustakawan.tambah-buku');
 });
 
+Route::get('/preview-pustakawan-peminjaman-baru', function () {
+    return view('pustakawan.peminjaman-baru');
+});
+
+Route::get('/preview-pustakawan-edit-buku', function () {
+    return view('pustakawan.edit-buku');
+});
+
+Route::get('/preview-pustakawan-kelola-penulis', function () {
+    return view('pustakawan.kelola-penulis');
+});
+
+Route::get('/preview-pustakawan-kelola-buku', function () {
+    return view('pustakawan.kelola-buku');
+});
+
+Route::get('/preview-pustakawan-kelola-anggota', function () {
+    return view('pustakawan.kelola-anggota');
+});
+
 require __DIR__.'/auth.php';
