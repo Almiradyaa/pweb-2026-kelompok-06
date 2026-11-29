@@ -8,23 +8,17 @@ use App\Http\Controllers\PustakawanDashboardController;
 use App\Http\Controllers\Admin\PenulisController;
 use App\Http\Controllers\Admin\AnggotaController;
 
-// Halaman Beranda / Landing Page (batabutu)
-Route::get('/', function () {
-    return view('landing');
-})->name('home');
+Route::get('/', fn () => view('anggota.landing'))->name('home');
 
-// Halaman Katalog & Detail Buku (Sisi Anggota / Pengunjung)
-Route::get('/katalog', function () {
-    return view('catalog');
-})->name('katalog');
+Route::get('/katalog', fn () => view('anggota.catalog'))->name('katalog');
 
-Route::get('/detail-buku', function () {
-    return view('detail-buku');
-})->name('buku.detail.view');
+Route::get('/detail-buku', fn () => view('anggota.detail-buku'))->name('buku.detail.view');
 
 // Dashboard sesuai peran setelah login
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    return auth()->user()->isPustakawan()
+        ? redirect()->route('pustakawan.dashboard')
+        : view('anggota.dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 // Rute Profil & Peminjaman Pengguna Login
@@ -33,9 +27,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    Route::get('/pinjam-detail', function () {
-        return view('pinjam-detail');
-    })->name('pinjam.detail');
+    Route::get('/pinjam-detail', fn () => view('anggota.pinjam-detail'))->name('pinjam.detail');
 });
 
 // Rute Terproteksi Berdasarkan Peran (Anggota & Pustakawan)
@@ -73,6 +65,7 @@ Route::middleware(['auth', 'role:pustakawan'])->group(function () {
 });
 
 // Rute Preview Sementara UI Frontend (Dari main)
+if (! app()->isProduction()) {
 Route::view('/preview-daftar-email', 'auth.register-email');
 Route::view('/preview-daftar-sandi', 'auth.register-password');
 Route::view('/preview-otp', 'auth.verify-otp');
@@ -230,4 +223,5 @@ Route::get('/preview-pustakawan-kelola-anggota', function () {
     return view('pustakawan.kelola-anggota');
 });
 
+}
 require __DIR__.'/auth.php';
