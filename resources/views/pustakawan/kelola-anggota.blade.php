@@ -226,7 +226,7 @@
 
         .anggota-table thead th {
             text-align: left;
-            font-weight: 900;
+            font-weight: 700;
             color: #1E293B;
             padding: 0.65rem 1rem 0.85rem;
             border-bottom: 1.5px solid var(--pustakawan-accent-border);
