@@ -7,20 +7,43 @@ use App\Http\Requests\Admin\PenulisRequest;
 use App\Models\Penulis;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class PenulisController extends Controller
 {
     public function index(Request $request): View
     {
-        $penulis = Penulis::query()
-            ->withCount('buku')
+        $penulisList = Penulis::query()
+            ->with('buku')
             ->when($request->query('q'), fn ($query, $cari) => $query->where('nama', 'like', "%{$cari}%"))
             ->orderBy('nama')
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
-        return view('admin.penulis.index', compact('penulis'));
+        // Petakan data Eloquent ke struktur array yang diharapkan pustakawan/kelola-penulis.blade.php
+        $penulisItems = $penulisList->map(function ($p) {
+            return [
+                'id'     => $p->id,
+                'nama'   => $p->nama,
+                'negara' => $p->negara ?? 'Indonesia',
+                'books'  => $p->buku->map(fn ($b) => [
+                    'judul' => $b->judul,
+                    'stok'  => $b->stok,
+                ])->toArray(),
+            ];
+        })->toArray();
+
+        return view('pustakawan.kelola-penulis', [
+            'adminName'     => Auth::user()->name ?? 'Pustakawan',
+            'activeNav'     => 'dashboard',
+            'backUrl'       => route('pustakawan.dashboard'),
+            'pengaturanUrl' => route('profile.edit'),
+            'dashboardUrl'  => route('pustakawan.dashboard'),
+            'pinjamBukuUrl' => route('admin.sirkulasi.index'),
+            'aktivitasUrl'  => route('admin.sirkulasi.index'),
+            'penulisItems'  => $penulisItems,
+            'penulis'       => $penulisList,
+        ]);
     }
 
     public function create(): View

@@ -422,7 +422,10 @@
                     <tbody id="anggota-tbody">
                         @foreach ($anggotaItems as $anggota)
                             @php $isBanned = strtolower($anggota['status'] ?? 'aktif') !== 'aktif'; @endphp
-                            <tr class="anggota-row" data-banned="{{ $isBanned ? '1' : '0' }}">
+                            <tr class="anggota-row"
+                                data-id="{{ $anggota['id'] ?? '' }}"
+                                data-nama="{{ $anggota['nama'] }}"
+                                data-banned="{{ $isBanned ? '1' : '0' }}">
                                 <td>{{ $anggota['nama'] }}</td>
                                 <td>{{ $anggota['email'] }}</td>
                                 <td>
@@ -458,17 +461,21 @@
         </main>
     </div>
 
-    {{-- Modal Konfirmasi Ban --}}
+    {{-- Modal Konfirmasi Ban / Unban --}}
     <div id="ban-anggota-modal" class="ban-modal-backdrop" role="dialog" aria-modal="true">
         <div class="ban-modal-card">
             <h2 id="ban-modal-title" style="margin: 0 0 0.45rem; font-size: 1rem; font-weight: 700; color: #1E293B;">Ban anggota?</h2>
             <p id="ban-modal-desc" style="margin: 0 0 1.15rem; font-size: 0.8125rem; color: #334155; line-height: 1.45;">
                 Anggota tidak akan dapat meminjam buku selama diblokir.
             </p>
-            <div style="display: flex; flex-direction: column; gap: 0.45rem;">
-                <button id="btn-konfirmasi-ban" type="button" style="width: 100%; padding: 0.6rem; border: none; border-radius: 0.75rem; background: rgba(226, 230, 235, 0.85); color: #E04F44; font-size: 0.8125rem; font-weight: 600; cursor: pointer;">Ban</button>
-                <button id="btn-batal-ban" type="button" style="width: 100%; padding: 0.6rem; border: none; border-radius: 0.75rem; background: rgba(226, 230, 235, 0.85); color: #1E293B; font-size: 0.8125rem; font-weight: 600; cursor: pointer;">Batal</button>
-            </div>
+            <form id="form-ban-anggota" method="POST" action="">
+                @csrf
+                @method('PATCH')
+                <div style="display: flex; flex-direction: column; gap: 0.45rem;">
+                    <button id="btn-konfirmasi-ban" type="submit" style="width: 100%; padding: 0.6rem; border: none; border-radius: 0.75rem; background: rgba(226, 230, 235, 0.85); color: #E04F44; font-size: 0.8125rem; font-weight: 600; cursor: pointer;">Ban</button>
+                    <button id="btn-batal-ban" type="button" style="width: 100%; padding: 0.6rem; border: none; border-radius: 0.75rem; background: rgba(226, 230, 235, 0.85); color: #1E293B; font-size: 0.8125rem; font-weight: 600; cursor: pointer;">Batal</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -501,56 +508,44 @@
             micBtn?.addEventListener('click', () => searchInput?.focus());
 
             const banModal = document.getElementById('ban-anggota-modal');
+            const formBan = document.getElementById('form-ban-anggota');
             const banTitle = document.getElementById('ban-modal-title');
             const banDesc = document.getElementById('ban-modal-desc');
             const konfirmasiBanBtn = document.getElementById('btn-konfirmasi-ban');
             const batalBanBtn = document.getElementById('btn-batal-ban');
 
-            let targetRow = null;
-
             document.getElementById('anggota-tbody')?.addEventListener('click', (e) => {
                 const btn = e.target.closest('.btn-ban-anggota');
                 if (!btn) return;
-                targetRow = btn.closest('.anggota-row');
+                const targetRow = btn.closest('.anggota-row');
+                const anggotaId = targetRow?.dataset.id;
+                const namaAnggota = targetRow?.dataset.nama || 'anggota ini';
                 const isBanned = targetRow?.dataset.banned === '1';
 
-                if (banTitle) banTitle.textContent = isBanned ? 'Aktifkan kembali anggota?' : 'Ban anggota?';
+                if (banTitle) {
+                    banTitle.textContent = isBanned
+                        ? `Aktifkan kembali ${namaAnggota}?`
+                        : `Ban ${namaAnggota}?`;
+                }
                 if (banDesc) {
                     banDesc.textContent = isBanned
-                        ? 'Anggota akan dapat kembali meminjam buku.'
+                        ? 'Anggota akan dapat kembali mengajukan peminjaman buku.'
                         : 'Anggota tidak akan dapat meminjam buku selama diblokir.';
                 }
                 if (konfirmasiBanBtn) {
                     konfirmasiBanBtn.textContent = isBanned ? 'Unban' : 'Ban';
-                    konfirmasiBanBtn.style.color = isBanned ? '#1E293B' : '#E04F44';
+                    konfirmasiBanBtn.style.color = isBanned ? '#15803D' : '#E04F44';
                 }
+                if (formBan && anggotaId) {
+                    formBan.action = `{{ url('/admin/anggota') }}/${anggotaId}/toggle-ban`;
+                }
+
                 banModal?.classList.add('is-open');
             });
 
-            konfirmasiBanBtn?.addEventListener('click', () => {
-                if (targetRow) {
-                    const currentlyBanned = targetRow.dataset.banned === '1';
-                    const nextBanned = !currentlyBanned;
-                    targetRow.dataset.banned = nextBanned ? '1' : '0';
-
-                    const statusEl = targetRow.querySelector('.anggota-status-label');
-                    const btnEl = targetRow.querySelector('.btn-ban-anggota');
-
-                    if (statusEl) {
-                        statusEl.textContent = nextBanned ? 'Diblokir' : 'Aktif';
-                        statusEl.className = `anggota-status-label ${nextBanned ? 'anggota-status-diblokir' : 'anggota-status-aktif'}`;
-                    }
-                    if (btnEl) {
-                        btnEl.textContent = nextBanned ? 'Unban' : 'Ban';
-                    }
-                }
-                banModal?.classList.remove('is-open');
-                targetRow = null;
-            });
-
-            batalBanBtn?.addEventListener('click', () => {
-                banModal?.classList.remove('is-open');
-                targetRow = null;
+            batalBanBtn?.addEventListener('click', () => banModal?.classList.remove('is-open'));
+            banModal?.addEventListener('click', (e) => {
+                if (e.target === banModal) banModal.classList.remove('is-open');
             });
         });
     </script>

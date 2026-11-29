@@ -1,8 +1,8 @@
 @php
     $bookTitle = $bookTitle ?? 'Baca E-Book';
-    $pdfUrl = $pdfUrl ?? asset('books/sample-book.pdf');
+    $pdfUrl = $pdfUrl ?? (file_exists(public_path('books/sample-books.pdf')) ? asset('books/sample-books.pdf') : null);
     $initialPage = max(1, (int) ($initialPage ?? 1));
-    $backUrl = $backUrl ?? url('/preview-katalog') . '#pinjam-buku';
+    $backUrl = $backUrl ?? route('dashboard');
     $tocItems = $tocItems ?? [
         ['title' => 'Halaman Awal', 'page' => 1],
         ['title' => 'Bab 1 — Pengantar', 'page' => 2],
@@ -496,6 +496,10 @@
         }
 
         async function initReader() {
+            if (!pdfUrl) {
+                statusText.textContent = 'File PDF e-book belum tersedia untuk buku ini.';
+                return;
+            }
             try {
                 const loadingTask = pdfjsLib.getDocument(pdfUrl);
                 pdfDoc = await loadingTask.promise;

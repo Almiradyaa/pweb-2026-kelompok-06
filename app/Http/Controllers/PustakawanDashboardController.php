@@ -5,39 +5,74 @@ namespace App\Http\Controllers;
 use App\Models\Anggota;
 use App\Models\Buku;
 use App\Models\Peminjaman;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\View\View;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class PustakawanDashboardController extends Controller
 {
-    /**
-     * Dashboard pustakawan: angka dari database dan sampul buku terbaru.
-     */
-    public function index(): View
+    public function index(Request $request)
     {
         $stats = [
-            'buku' => Buku::count(),
-            'anggota' => Anggota::count(),
-            'dipinjam' => Peminjaman::where('status', 'dipinjam')
-                ->whereNull('tanggal_dikembalikan')
-                ->count(),
-            'peminjaman_baru' => Peminjaman::where('status', 'antre')->count(),
-            'antrean' => Peminjaman::where('status', 'antre')
-                ->distinct('anggota_id')
-                ->count('anggota_id'),
-            'dikembalikan' => Peminjaman::whereNotNull('tanggal_dikembalikan')->count(),
+            'buku'            => Buku::count(),
+            'anggota'         => Anggota::count(),
+            'dipinjam'        => Peminjaman::where('status', 'dipinjam')->count(),
+            'peminjaman_baru' => Peminjaman::where('status', 'pending')->count(),
+            'antrean'         => Peminjaman::where('status', 'waitlist')->count(),
+            'dikembalikan'    => Peminjaman::where('status', 'dikembalikan')->count(),
         ];
 
-        // Sampul buku terbaru, urut dari yang paling baru ditambahkan.
-        // Diisi sampai 10 untuk lima tumpukan (masing-masing dua sampul).
-        $sampul = Buku::whereNotNull('cover_path')
-            ->latest('created_at')
-            ->take(10)
+        $antreanTerbaru = Peminjaman::with(['anggota.user', 'buku.penulis'])
+            ->whereIn('status', ['pending', 'waitlist'])
+            ->latest()
+            ->take(5)
             ->get()
-            ->map(fn (Buku $buku) => Storage::url($buku->cover_path))
-            ->values()
-            ->all();
+            ->map(function ($item) {
+                return [
+                    'id'          => $item->id,
+                    'email'       => $item->anggota->user->email ?? '-',
+                    'judul'       => $item->buku->judul ?? '-',
+                    'penulis'     => $item->buku->penulis->nama ?? '-',
+                    'masuk'       => $item->created_at ? $item->created_at->format('d/m/Y') : '-',
+                    'tersedia'    => $item->tanggal_pinjam ? Carbon::parse($item->tanggal_pinjam)->format('d/m/Y') : '-',
+                    'kedaluwarsa' => $item->tanggal_kembali_rencana ? Carbon::parse($item->tanggal_kembali_rencana)->format('d/m/Y') : '-',
+                ];
+            })->toArray();
 
-        return view('pustakawan.dashboard', compact('stats', 'sampul'));
+        $aktivitasTerbaru = Peminjaman::with(['anggota.user', 'buku'])
+            ->latest()
+            ->take(5)
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'peminjam' => $item->anggota->user->name ?? '-',
+                    'judul'    => $item->buku->judul ?? '-',
+                    'status'   => $item->status,
+                    'tanggal'  => $item->created_at ? $item->created_at->format('d/m/Y') : '-',
+                ];
+            })->toArray();
+
+        $sampul = Buku::whereNotNull('cover_path')
+            ->latest()
+            ->take(10)
+            ->pluck('cover_path')
+            ->map(fn ($path) => asset('storage/' . $path))
+            ->toArray();
+
+        return view('pustakawan.dashboard', [
+            'adminName'        => Auth::user()->name ?? 'Pustakawan',
+            'activeNav'        => 'dashboard',
+            'pengaturanUrl'    => route('profile.edit'),
+            'dashboardUrl'     => route('pustakawan.dashboard'),
+            'pinjamBukuUrl'    => route('admin.sirkulasi.index'),
+            'aktivitasUrl'     => route('admin.sirkulasi.riwayat'),
+            'kelolaBukuUrl'    => route('buku.index'),
+            'kelolaPenulisUrl' => route('admin.penulis.index'),
+            'kelolaAnggotaUrl' => route('admin.anggota.index'),
+            'stats'            => $stats,
+            'sampul'           => $sampul,
+            'antreanTerbaru'   => $antreanTerbaru,
+            'aktivitasTerbaru' => $aktivitasTerbaru,
+        ]);
     }
 }
