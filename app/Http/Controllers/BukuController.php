@@ -6,113 +6,100 @@ use App\Models\Buku;
 use App\Models\Penulis;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 
 class BukuController extends Controller
 {
     /**
-     * 1. Tampilkan Daftar / Katalog Buku (Search, Filter, & Pagination)
+     * Menampilkan daftar koleksi buku untuk admin/pustakawan.
      */
     public function index(Request $request)
     {
         $query = Buku::with('penulis');
 
-        // Pencarian berdasarkan Judul atau ISBN
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('judul', 'like', "%{$search}%")
+            $query->where('judul', 'like', "%{$search}%")
                   ->orWhere('isbn', 'like', "%{$search}%");
-            });
         }
 
-        // Filter berdasarkan Penulis (Opsional)
-        if ($request->filled('penulis_id')) {
-            $query->where('penulis_id', $request->penulis_id);
-        }
-
-        // Pagination 10 data per halaman (Menjaga Query String saat navigasi)
         $bukuList = $query->latest()->paginate(10)->withQueryString();
 
-        return view('buku.index', compact('bukuList'));
+        return view('admin.buku.index', compact('bukuList'));
     }
 
     /**
-     * 2. Form Tambah Data Buku
+     * Menampilkan form tambah buku baru.
      */
     public function create()
     {
-        $penulisList = Penulis::all(); // Untuk dropdown Pilihan Penulis
-        return view('buku.create', compact('penulisList'));
+        $penulisList = Penulis::all();
+        return view('admin.buku.create', compact('penulisList'));
     }
 
     /**
-     * 3. Simpan Data Buku Baru (Store)
+     * Menyimpan data buku baru beserta unggah sampul & berkas PDF.
      */
     public function store(Request $request)
     {
-        // Validasi Server-Side
         $validated = $request->validate([
             'judul'        => 'required|string|max:255',
             'penulis_id'   => 'required|exists:penulis,id',
             'isbn'         => 'required|string|max:20|unique:buku,isbn',
-            'tahun_terbit' => 'required|integer|digits:4|max:' . date('Y'),
+            'tahun_terbit' => 'required|integer|digits:4|max:' . (date('Y') + 1),
             'stok'         => 'required|integer|min:0',
             'deskripsi'    => 'nullable|string',
-            'cover_image'  => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // Maks 2MB
-            'ebook_file'   => 'nullable|mimes:pdf|max:10240',               // Maks 10MB
+            'cover'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', // Maks 2MB
+            'ebook'        => 'nullable|mimes:pdf|max:10240',                    // Maks 10MB
         ], [
             'judul.required'        => 'Judul buku wajib diisi.',
-            'penulis_id.required'   => 'Silakan pilih penulis buku.',
-            'penulis_id.exists'     => 'Data penulis tidak valid.',
+            'penulis_id.required'   => 'Penulis wajib dipilih.',
             'isbn.required'         => 'Nomor ISBN wajib diisi.',
-            'isbn.unique'           => 'Nomor ISBN ini sudah terdaftar pada buku lain.',
+            'isbn.unique'           => 'Nomor ISBN ini sudah terdaftar.',
             'tahun_terbit.required' => 'Tahun terbit wajib diisi.',
-            'tahun_terbit.digits'   => 'Tahun terbit harus berupa 4 digit angka.',
-            'stok.required'         => 'Jumlah stok wajib diisi.',
-            'stok.min'              => 'Jumlah stok tidak boleh bernilai negatif.',
-            'cover_image.image'     => 'Sampul buku harus berupa berkas gambar.',
-            'cover_image.max'       => 'Ukuran gambar sampul maksimal 2 MB.',
-            'ebook_file.mimes'      => 'Berkas e-Book harus berformat PDF.',
+            'stok.required'         => 'Kuota stok lisensi wajib diisi.',
+            'cover.image'           => 'Berkas sampul harus berupa gambar.',
+            'cover.mimes'           => 'Format gambar sampul yang diizinkan: JPEG, PNG, JPG, WEBP.',
+            'cover.max'             => 'Ukuran gambar sampul maksimal 2 MB.',
+            'ebook.mimes'           => 'Berkas e-Book harus berformat PDF.',
+            'ebook.max'             => 'Ukuran berkas e-Book maksimal 10 MB.',
         ]);
 
-        // Simpan File Gambar Sampul ke Storage
-        if ($request->hasFile('cover_image')) {
-            $validated['cover_path'] = $request->file('cover_image')->store('covers', 'public');
+        // Simpan Berkas Gambar Sampul jika diunggah
+        if ($request->hasFile('cover')) {
+            $validated['cover_path'] = $request->file('cover')->store('covers', 'public');
         }
 
-        // Simpan File PDF e-Book ke Storage
-        if ($request->hasFile('ebook_file')) {
-            $validated['ebook_path'] = $request->file('ebook_file')->store('ebooks', 'public');
+        // Simpan Berkas PDF e-Book jika diunggah
+        if ($request->hasFile('ebook')) {
+            $validated['ebook_path'] = $request->file('ebook')->store('ebooks', 'public');
         }
 
         Buku::create($validated);
 
-        return redirect()->route('buku.index')
-            ->with('success', 'Data buku berhasil ditambahkan.');
+        return redirect()->route('admin.buku.index')->with('success', 'Data buku baru berhasil ditambahkan!');
     }
 
     /**
-     * 4. Detail Data Buku
+     * Menampilkan detail buku.
      */
     public function show($id)
     {
         $buku = Buku::with('penulis')->findOrFail($id);
-        return view('buku.show', compact('buku'));
+        return view('admin.buku.show', compact('buku'));
     }
 
     /**
-     * 5. Form Edit Data Buku
+     * Menampilkan form edit buku.
      */
     public function edit($id)
     {
         $buku = Buku::findOrFail($id);
         $penulisList = Penulis::all();
-        return view('buku.edit', compact('buku', 'penulisList'));
+        return view('admin.buku.edit', compact('buku', 'penulisList'));
     }
 
     /**
-     * 6. Perbarui Data Buku (Update)
+     * Memperbarui data buku dan menghapus berkas lama jika diunggah berkas baru.
      */
     public function update(Request $request, $id)
     {
@@ -121,58 +108,61 @@ class BukuController extends Controller
         $validated = $request->validate([
             'judul'        => 'required|string|max:255',
             'penulis_id'   => 'required|exists:penulis,id',
-            'isbn'         => ['required', 'string', 'max:20', Rule::unique('buku', 'isbn')->ignore($buku->id)],
-            'tahun_terbit' => 'required|integer|digits:4|max:' . date('Y'),
+            'isbn'         => 'required|string|max:20|unique:buku,isbn,' . $id,
+            'tahun_terbit' => 'required|integer|digits:4|max:' . (date('Y') + 1),
             'stok'         => 'required|integer|min:0',
             'deskripsi'    => 'nullable|string',
-            'cover_image'  => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-            'ebook_file'   => 'nullable|mimes:pdf|max:10240',
+            'cover'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'ebook'        => 'nullable|mimes:pdf|max:10240',
         ], [
-            'judul.required' => 'Judul buku wajib diisi.',
-            'isbn.unique'    => 'Nomor ISBN ini sudah terdaftar pada buku lain.',
-            'stok.min'       => 'Jumlah stok tidak boleh bernilai negatif.',
+            'judul.required'      => 'Judul buku wajib diisi.',
+            'isbn.unique'         => 'Nomor ISBN ini sudah terdaftar pada buku lain.',
+            'cover.mimes'         => 'Format gambar sampul yang diizinkan: JPEG, PNG, JPG, WEBP.',
+            'cover.max'           => 'Ukuran gambar sampul maksimal 2 MB.',
+            'ebook.mimes'         => 'Berkas e-Book harus berformat PDF.',
+            'ebook.max'           => 'Ukuran berkas e-Book maksimal 10 MB.',
         ]);
 
-        // Perbarui Gambar Sampul (Hapus file lama jika ada)
-        if ($request->hasFile('cover_image')) {
+        // Jika mengunggah Sampul Baru, hapus sampul lama dari storage
+        if ($request->hasFile('cover')) {
             if ($buku->cover_path && Storage::disk('public')->exists($buku->cover_path)) {
                 Storage::disk('public')->delete($buku->cover_path);
             }
-            $validated['cover_path'] = $request->file('cover_image')->store('covers', 'public');
+            $validated['cover_path'] = $request->file('cover')->store('covers', 'public');
         }
 
-        // Perbarui File e-Book PDF (Hapus file lama jika ada)
-        if ($request->hasFile('ebook_file')) {
+        // Jika mengunggah PDF Baru, hapus PDF lama dari storage
+        if ($request->hasFile('ebook')) {
             if ($buku->ebook_path && Storage::disk('public')->exists($buku->ebook_path)) {
                 Storage::disk('public')->delete($buku->ebook_path);
             }
-            $validated['ebook_path'] = $request->file('ebook_file')->store('ebooks', 'public');
+            $validated['ebook_path'] = $request->file('ebook')->store('ebooks', 'public');
         }
 
         $buku->update($validated);
 
-        return redirect()->route('buku.index')
-            ->with('success', 'Perubahan data buku berhasil disimpan.');
+        return redirect()->route('admin.buku.index')->with('success', 'Data buku berhasil diperbarui!');
     }
 
     /**
-     * 7. Hapus Data Buku (Destroy)
+     * Menghapus data buku beserta berkas sampul & PDF dari storage.
      */
     public function destroy($id)
     {
         $buku = Buku::findOrFail($id);
 
-        // Hapus file fisik dari Storage sebelum data dihapus
+        // Hapus berkas sampul dari storage jika ada
         if ($buku->cover_path && Storage::disk('public')->exists($buku->cover_path)) {
             Storage::disk('public')->delete($buku->cover_path);
         }
+
+        // Hapus berkas PDF dari storage jika ada
         if ($buku->ebook_path && Storage::disk('public')->exists($buku->ebook_path)) {
             Storage::disk('public')->delete($buku->ebook_path);
         }
 
         $buku->delete();
 
-        return redirect()->route('buku.index')
-            ->with('success', 'Data buku berhasil dihapus.');
+        return redirect()->route('admin.buku.index')->with('success', 'Data buku dan berkasnya berhasil dihapus permanen!');
     }
 }

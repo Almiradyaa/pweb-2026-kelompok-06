@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BukuController;
+use App\Http\Controllers\PeminjamanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PustakawanDashboardController;
 
@@ -35,17 +36,21 @@ Route::middleware('auth')->group(function () {
     })->name('pinjam.detail');
 });
 
-// Rute Terproteksi Berdasarkan Peran (Dari main)
+// Rute Terproteksi Berdasarkan Peran (Anggota & Pustakawan)
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    // Khusus pustakawan
-    Route::middleware('role:pustakawan')->prefix('admin')->name('admin.')->group(function () {
-        // nanti: resource penulis, anggota, buku (#12, #13)
+    // Khusus Anggota (Pengajuan & Pengembalian Awal)
+    Route::middleware('role:anggota')->group(function () {
+        Route::post('/pinjam', [PeminjamanController::class, 'store'])->name('pinjam.store');
+        Route::post('/pinjam/{id}/kembali-awal', [PeminjamanController::class, 'earlyReturn'])->name('pinjam.earlyReturn');
     });
 
-    // Khusus anggota
-    Route::middleware('role:anggota')->group(function () {
-        // nanti: pengajuan peminjaman (#16)
+    // Khusus Pustakawan (Persetujuan & Sirkulasi)
+    Route::middleware('role:pustakawan')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/sirkulasi', [PeminjamanController::class, 'index'])->name('sirkulasi.index');
+        Route::post('/sirkulasi/{id}/approve', [PeminjamanController::class, 'approve'])->name('sirkulasi.approve');
+        Route::post('/sirkulasi/{id}/reject', [PeminjamanController::class, 'reject'])->name('sirkulasi.reject');
+        Route::post('/sirkulasi/{id}/return', [PeminjamanController::class, 'returnBook'])->name('sirkulasi.return');
     });
 });
 
