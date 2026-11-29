@@ -71,7 +71,7 @@ class BukuController extends Controller
 
         // Simpan Berkas PDF e-Book jika diunggah
         if ($request->hasFile('ebook')) {
-            $validated['ebook_path'] = $request->file('ebook')->store('ebooks', 'public');
+            $validated['ebook_path'] = $request->file('ebook')->store('ebooks', 'local');
         }
 
         Buku::create($validated);
@@ -133,10 +133,10 @@ class BukuController extends Controller
 
         // Jika mengunggah PDF Baru, hapus PDF lama dari storage
         if ($request->hasFile('ebook')) {
-            if ($buku->ebook_path && Storage::disk('public')->exists($buku->ebook_path)) {
-                Storage::disk('public')->delete($buku->ebook_path);
+            if ($buku->ebook_path && Storage::disk('local')->exists($buku->ebook_path)) {
+                Storage::disk('local')->delete($buku->ebook_path);
             }
-            $validated['ebook_path'] = $request->file('ebook')->store('ebooks', 'public');
+            $validated['ebook_path'] = $request->file('ebook')->store('ebooks', 'local');
         }
 
         $buku->update($validated);
@@ -157,8 +157,8 @@ class BukuController extends Controller
         }
 
         // Hapus berkas PDF dari storage jika ada
-        if ($buku->ebook_path && Storage::disk('public')->exists($buku->ebook_path)) {
-            Storage::disk('public')->delete($buku->ebook_path);
+        if ($buku->ebook_path && Storage::disk('local')->exists($buku->ebook_path)) {
+            Storage::disk('local')->delete($buku->ebook_path);
         }
 
         $buku->delete();
