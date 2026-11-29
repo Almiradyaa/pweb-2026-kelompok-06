@@ -83,43 +83,45 @@ Route::middleware(['auth', 'role:pustakawan'])->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Rute Preview Sementara UI Frontend (Untuk Pengujian Tampilan)
+| Rute Preview Sementara UI Frontend (Non-Production)
 |--------------------------------------------------------------------------
 */
-Route::view('/preview-daftar-email', 'auth.register-email');
-Route::view('/preview-daftar-sandi', 'auth.register-password');
-Route::view('/preview-otp', 'auth.verify-otp');
-Route::view('/preview-daftar-profil', 'auth.register-profile');
-Route::view('/preview-login', 'auth.login');
-Route::view('/preview-landing', 'anggota.landing');
-Route::view('/preview-katalog', 'anggota.catalog');
-Route::view('/preview-baca', 'anggota.baca-buku');
+if (! app()->isProduction()) {
+    Route::view('/preview-daftar-email', 'auth.register-email');
+    Route::view('/preview-daftar-sandi', 'auth.register-password');
+    Route::view('/preview-otp', 'auth.verify-otp');
+    Route::view('/preview-daftar-profil', 'auth.register-profile');
+    Route::view('/preview-login', 'auth.login');
+    Route::view('/preview-landing', 'anggota.landing');
+    Route::view('/preview-katalog', 'anggota.catalog');
+    Route::view('/preview-baca', 'anggota.baca-buku');
 
-Route::get('/preview-antre', function () {
-    return view('anggota.pinjam-detail', ['status' => 'antre']);
-});
+    Route::get('/preview-antre', function () {
+        return view('anggota.pinjam-detail', ['status' => 'antre']);
+    });
 
-Route::get('/preview-dipinjam', function () {
-    return view('anggota.pinjam-detail', ['status' => 'dipinjam']);
-});
+    Route::get('/preview-dipinjam', function () {
+        return view('anggota.pinjam-detail', ['status' => 'dipinjam']);
+    });
 
-// Preview Halaman Sisi Pustakawan
-Route::prefix('preview-pustakawan')->group(function () {
-    Route::view('/dashboard', 'pustakawan.dashboard');
-    Route::view('/antrean', 'pustakawan.antrean');
-    Route::view('/peminjaman-baru', 'pustakawan.peminjaman-baru');
-    Route::view('/kelola-buku', 'pustakawan.kelola-buku');
-    Route::view('/tambah-buku', 'pustakawan.tambah-buku');
-    Route::view('/edit-buku', 'pustakawan.edit-buku');
-    Route::view('/kelola-penulis', 'pustakawan.kelola-penulis');
-    Route::view('/kelola-anggota', 'pustakawan.kelola-anggota');
-    Route::view('/pengaturan', 'pustakawan.pengaturan');
-    Route::view('/ubah-profil', 'pustakawan.ubah-profil');
-    Route::view('/ubah-email', 'pustakawan.ubah-email');
-    Route::view('/ubah-email-otp', 'pustakawan.ubah-email-otp');
-    Route::view('/ubah-kata-sandi', 'pustakawan.ubah-kata-sandi');
-    Route::view('/hapus-akun', 'pustakawan.hapus-akun');
-    Route::view('/verifikasi', 'pustakawan.verifikasi');
-});
+    // Preview Halaman Sisi Pustakawan
+    Route::prefix('preview-pustakawan')->group(function () {
+        Route::view('/dashboard', 'pustakawan.dashboard');
+        Route::view('/antrean', 'pustakawan.antrean');
+        Route::view('/peminjaman-baru', 'pustakawan.peminjaman-baru');
+        Route::view('/kelola-buku', 'pustakawan.kelola-buku');
+        Route::view('/tambah-buku', 'pustakawan.tambah-buku');
+        Route::view('/edit-buku', 'pustakawan.edit-buku');
+        Route::view('/kelola-penulis', 'pustakawan.kelola-penulis');
+        Route::view('/kelola-anggota', 'pustakawan.kelola-anggota');
+        Route::view('/pengaturan', 'pustakawan.pengaturan');
+        Route::view('/ubah-profil', 'pustakawan.ubah-profil');
+        Route::view('/ubah-email', 'pustakawan.ubah-email');
+        Route::view('/ubah-email-otp', 'pustakawan.ubah-email-otp');
+        Route::view('/ubah-kata-sandi', 'pustakawan.ubah-kata-sandi');
+        Route::view('/hapus-akun', 'pustakawan.hapus-akun');
+        Route::view('/verifikasi', 'pustakawan.verifikasi');
+    });
+}
 
 require __DIR__.'/auth.php';
