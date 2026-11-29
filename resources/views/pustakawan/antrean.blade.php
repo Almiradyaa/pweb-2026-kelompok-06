@@ -32,8 +32,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>batabutu — Antrean Pustakawan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
+        html, body, button, input, select, textarea, table, th, td {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
         .pustakawan-shell {
             display: flex;
             min-height: 100vh;
@@ -41,7 +48,6 @@
             background-color: #FFFFFF;
             color: #2C3E50;
             overflow-x: hidden;
-            font-family: 'Poppins', sans-serif;
         }
 
         .pustakawan-sidebar {
@@ -210,15 +216,16 @@
         .antrean-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 1rem;
+            font-size: 0.875rem;
             color: #2C3E50;
         }
 
         .antrean-table thead th {
             text-align: left;
-            font-weight: 850;
+            font-weight: 700;
+            font-size: 0.875rem;
             color: #1E293B;
-            padding: 0.65rem 1rem 0.85rem;
+            padding: 0.75rem 1rem;
             border-bottom: 1.5px solid #D9D68A;
         }
 
@@ -227,9 +234,10 @@
         }
 
         .antrean-table tbody td {
-            padding: 1.25rem 1rem;
+            padding: 1.15rem 1rem;
             vertical-align: middle;
-            font-weight: 500;
+            font-weight: 400;
+            font-size: 0.875rem;
             color: #334155;
         }
 
@@ -237,8 +245,8 @@
             margin: 0;
             padding-left: 1rem;
             list-style-type: disc;
-            line-height: 1.55;
-            font-size: 0.8rem;
+            line-height: 1.6;
+            font-size: 0.8125rem;
             color: #334155;
         }
 
@@ -324,7 +332,7 @@
                         class="w-12 h-12 object-contain shrink-0"
                         onerror="this.style.display='none'"
                     >
-                    <h1 class="text-2xl sm:text-[26px] font-black text-[#2C3E50]">
+                    <h1 class="text-2xl sm:text-[26px] font-bold text-[#2C3E50]">
                         Antrean
                     </h1>
                 </div>
@@ -356,14 +364,16 @@
                 <table class="antrean-table">
                     <thead>
                         <tr>
-                            <th>Email Anggota</th>
-                            <th>Judul Buku</th>
-                            <th>Nama Penulis</th>
+                            <th>Email</th>
+                            <th>Judul</th>
+                            <th>Penulis</th>
                             <th>Tanggal</th>
+                            <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="antrean-tbody">
                         @foreach ($antreanItems as $item)
+                            @php $statusItem = $item['status'] ?? 'pending'; @endphp
                             <tr class="antrean-row">
                                 <td>{{ $item['email'] }}</td>
                                 <td>{{ $item['judul'] }}</td>
@@ -374,6 +384,38 @@
                                         <li>Tanggal Tersedia: {{ $item['tersedia'] }}</li>
                                         <li>Kedaluwarsa: {{ $item['kedaluwarsa'] }}</li>
                                     </ul>
+                                </td>
+                                <td>
+                                    @if ($statusItem === 'pending' && !empty($item['id']))
+                                        <div style="display: flex; flex-direction: column; gap: 0.35rem;">
+                                            <form method="POST" action="{{ route('admin.sirkulasi.approve', $item['id']) }}">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit" style="width: 100%; padding: 0.35rem 0.7rem; border: none; border-radius: 0.5rem; background: #15803D; color: #FFFFFF; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
+                                                    Setujui
+                                                </button>
+                                            </form>
+                                            <form method="POST" action="{{ route('admin.sirkulasi.reject', $item['id']) }}">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit" style="width: 100%; padding: 0.35rem 0.7rem; border: none; border-radius: 0.5rem; background: #E04F44; color: #FFFFFF; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
+                                                    Tolak
+                                                </button>
+                                            </form>
+                                        </div>
+                                    @elseif ($statusItem === 'dipinjam' && !empty($item['id']))
+                                        <form method="POST" action="{{ route('admin.sirkulasi.return', $item['id']) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" style="padding: 0.35rem 0.7rem; border: none; border-radius: 0.5rem; background: #465362; color: #FFFFFF; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
+                                                Catat Kembali
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span style="font-size: 0.75rem; font-weight: 600; color: #64748B;">
+                                            {{ ucfirst($statusItem) }}
+                                        </span>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

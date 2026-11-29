@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -16,9 +17,8 @@ class AnggotaController extends Controller
 {
     public function index(Request $request): View
     {
-        $anggota = Anggota::query()
-            ->with('user')
-            ->withCount('peminjaman')
+        $anggotaList = Anggota::query()
+            ->with(['user', 'peminjaman.buku'])
             ->when($request->query('q'), function ($query, $cari) {
                 $query->where(function ($q) use ($cari) {
                     $q->where('nomor_anggota', 'like', "%{$cari}%")
@@ -28,16 +28,44 @@ class AnggotaController extends Controller
                 });
             })
             ->orderBy('nomor_anggota')
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
-        return view('admin.anggota.index', compact('anggota'));
+        // Petakan data Eloquent ke struktur array yang diharapkan pustakawan/kelola-anggota.blade.php
+        $anggotaItems = $anggotaList->map(function ($agt) {
+            $pinjamanAktif = $agt->peminjaman
+                ->whereIn('status', ['approved', 'dipinjam'])
+                ->map(fn ($p) => [
+                    'judul'          => $p->buku->judul ?? '-',
+                    'tanggal_pinjam' => $p->tanggal_pinjam ? date('d/m/Y', strtotime($p->tanggal_pinjam)) : '-',
+                    'kedaluwarsa'    => $p->tenggat_kembali ? date('d/m/Y', strtotime($p->tenggat_kembali)) : '-',
+                ])->values()->toArray();
+
+            return [
+                'id'              => $agt->id,
+                'nama'            => $agt->user->name ?? '-',
+                'email'           => $agt->user->email ?? '-',
+                'status'          => ($agt->is_banned ?? false) ? 'Diblokir' : 'Aktif',
+                'bergabung_sejak' => $agt->created_at ? $agt->created_at->format('d/m/Y') : '-',
+                'pinjaman'        => $pinjamanAktif,
+            ];
+        })->toArray();
+
+        return view('pustakawan.kelola-anggota', [
+            'adminName'     => Auth::user()->name ?? 'Pustakawan',
+            'activeNav'     => 'dashboard',
+            'backUrl'       => route('pustakawan.dashboard'),
+            'pengaturanUrl' => route('profile.edit'),
+            'dashboardUrl'  => route('pustakawan.dashboard'),
+            'pinjamBukuUrl' => route('admin.sirkulasi.index'),
+            'aktivitasUrl'  => route('admin.sirkulasi.index'),
+            'anggotaItems'  => $anggotaItems,
+            'anggota'       => $anggotaList,
+        ]);
     }
 
     public function create(): View
     {
-        // Saran nomor anggota; tetap divalidasi unik saat disimpan
-        $saran = 'AGT-'.str_pad((string) ((Anggota::max('id') ?? 0) + 1), 6, '0', STR_PAD_LEFT);
+        $saran = 'AGT-' . str_pad((string) ((Anggota::max('id') ?? 0) + 1), 6, '0', STR_PAD_LEFT);
 
         return view('admin.anggota.form', [
             'anggota' => new Anggota(['nomor_anggota' => $saran]),
@@ -50,10 +78,10 @@ class AnggotaController extends Controller
 
         DB::transaction(function () use ($data) {
             $user = User::create([
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'password' => $data['password'], // di-hash otomatis oleh cast pada model User
-                'role' => 'anggota',
+                'name'     => $data['name'],
+                'email'    => $data['email'],
+                'password' => $data['password'],
+                'role'     => 'anggota',
             ]);
 
             $user->anggota()->create(
@@ -91,6 +119,20 @@ class AnggotaController extends Controller
 
         return redirect()->route('admin.anggota.index')
             ->with('status', 'Data anggota berhasil diperbarui.');
+    }
+
+    public function toggleBan(Anggota $anggota): RedirectResponse
+    {
+        $anggota->update([
+            'is_banned' => ! ($anggota->is_banned ?? false),
+        ]);
+
+        $pesan = $anggota->is_banned
+            ? 'Akun anggota berhasil diblokir (Ban).'
+            : 'Akun anggota berhasil diaktifkan kembali (Unban).';
+
+        return redirect()->route('admin.anggota.index')
+            ->with('status', $pesan);
     }
 
     public function destroy(Anggota $anggota): RedirectResponse

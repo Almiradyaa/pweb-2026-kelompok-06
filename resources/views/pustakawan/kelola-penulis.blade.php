@@ -414,7 +414,10 @@
                     </thead>
                     <tbody id="penulis-tbody">
                         @foreach ($penulisItems as $penulis)
-                            <tr class="penulis-row" data-nama="{{ $penulis['nama'] }}" data-negara="{{ $penulis['negara'] }}">
+                            <tr class="penulis-row"
+                                data-id="{{ $penulis['id'] ?? '' }}"
+                                data-nama="{{ $penulis['nama'] }}"
+                                data-negara="{{ $penulis['negara'] }}">
                                 <td class="penulis-nama-cell">{{ $penulis['nama'] }}</td>
                                 <td class="penulis-negara-cell">{{ $penulis['negara'] }}</td>
                                 <td>
@@ -452,20 +455,24 @@
     <div id="edit-penulis-modal" class="pustakawan-modal-backdrop" role="dialog" aria-modal="true">
         <div class="pustakawan-modal-card">
             <h2 style="margin: 0 0 0.9rem; font-size: 1rem; font-weight: 700; color: #1E293B; text-align: center;">Ubah Penulis</h2>
-            <div style="display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1.1rem;">
-                <div>
-                    <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #334155; margin-bottom: 0.25rem;">Nama Penulis</label>
-                    <input id="edit-penulis-nama" type="text" style="width: 100%; padding: 0.45rem 0.75rem; border-radius: 0.5rem; border: 1px solid #CBD5E1; background: #FFFFFF; font-size: 0.8125rem; box-sizing: border-box;">
+            <form id="form-edit-penulis" method="POST" action="">
+                @csrf
+                @method('PUT')
+                <div style="display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1.1rem;">
+                    <div>
+                        <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #334155; margin-bottom: 0.25rem;">Nama Penulis</label>
+                        <input id="edit-penulis-nama" name="nama" type="text" required style="width: 100%; padding: 0.45rem 0.75rem; border-radius: 0.5rem; border: 1px solid #CBD5E1; background: #FFFFFF; font-size: 0.8125rem; box-sizing: border-box;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #334155; margin-bottom: 0.25rem;">Negara</label>
+                        <input id="edit-penulis-negara" name="negara" type="text" style="width: 100%; padding: 0.45rem 0.75rem; border-radius: 0.5rem; border: 1px solid #CBD5E1; background: #FFFFFF; font-size: 0.8125rem; box-sizing: border-box;">
+                    </div>
                 </div>
-                <div>
-                    <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #334155; margin-bottom: 0.25rem;">Negara</label>
-                    <input id="edit-penulis-negara" type="text" style="width: 100%; padding: 0.45rem 0.75rem; border-radius: 0.5rem; border: 1px solid #CBD5E1; background: #FFFFFF; font-size: 0.8125rem; box-sizing: border-box;">
+                <div style="display: flex; flex-direction: column; gap: 0.45rem;">
+                    <button id="btn-simpan-penulis" type="submit" style="width: 100%; padding: 0.6rem; border: none; border-radius: 0.75rem; background: #465362; color: #FFFFFF; font-size: 0.8125rem; font-weight: 600; cursor: pointer;">Simpan</button>
+                    <button id="btn-batal-edit-penulis" type="button" style="width: 100%; padding: 0.6rem; border: none; border-radius: 0.75rem; background: rgba(226, 230, 235, 0.85); color: #1E293B; font-size: 0.8125rem; font-weight: 600; cursor: pointer;">Batal</button>
                 </div>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 0.45rem;">
-                <button id="btn-simpan-penulis" type="button" style="width: 100%; padding: 0.6rem; border: none; border-radius: 0.75rem; background: #465362; color: #FFFFFF; font-size: 0.8125rem; font-weight: 600; cursor: pointer;">Simpan</button>
-                <button id="btn-batal-edit-penulis" type="button" style="width: 100%; padding: 0.6rem; border: none; border-radius: 0.75rem; background: rgba(226, 230, 235, 0.85); color: #1E293B; font-size: 0.8125rem; font-weight: 600; cursor: pointer;">Batal</button>
-            </div>
+            </form>
         </div>
     </div>
 
@@ -474,10 +481,14 @@
         <div class="pustakawan-modal-card" style="text-align: center;">
             <h2 style="margin: 0 0 0.45rem; font-size: 1rem; font-weight: 700; color: #1E293B;">Hapus penulis?</h2>
             <p id="hapus-penulis-desc" style="margin: 0 0 1.15rem; font-size: 0.8125rem; color: #334155;">Data penulis akan dihapus dari daftar.</p>
-            <div style="display: flex; flex-direction: column; gap: 0.45rem;">
-                <button id="btn-konfirmasi-hapus-penulis" type="button" style="width: 100%; padding: 0.6rem; border: none; border-radius: 0.75rem; background: rgba(226, 230, 235, 0.85); color: #E04F44; font-size: 0.8125rem; font-weight: 600; cursor: pointer;">Hapus</button>
-                <button id="btn-batal-hapus-penulis" type="button" style="width: 100%; padding: 0.6rem; border: none; border-radius: 0.75rem; background: rgba(226, 230, 235, 0.85); color: #1E293B; font-size: 0.8125rem; font-weight: 600; cursor: pointer;">Batal</button>
-            </div>
+            <form id="form-hapus-penulis" method="POST" action="">
+                @csrf
+                @method('DELETE')
+                <div style="display: flex; flex-direction: column; gap: 0.45rem;">
+                    <button id="btn-konfirmasi-hapus-penulis" type="submit" style="width: 100%; padding: 0.6rem; border: none; border-radius: 0.75rem; background: rgba(226, 230, 235, 0.85); color: #E04F44; font-size: 0.8125rem; font-weight: 600; cursor: pointer;">Hapus</button>
+                    <button id="btn-batal-hapus-penulis" type="button" style="width: 100%; padding: 0.6rem; border: none; border-radius: 0.75rem; background: rgba(226, 230, 235, 0.85); color: #1E293B; font-size: 0.8125rem; font-weight: 600; cursor: pointer;">Batal</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -511,61 +522,49 @@
             micBtn?.addEventListener('click', () => searchInput?.focus());
 
             const editModal = document.getElementById('edit-penulis-modal');
+            const formEdit = document.getElementById('form-edit-penulis');
             const editNama = document.getElementById('edit-penulis-nama');
             const editNegara = document.getElementById('edit-penulis-negara');
-            const simpanPenulisBtn = document.getElementById('btn-simpan-penulis');
             const batalEditBtn = document.getElementById('btn-batal-edit-penulis');
 
             const hapusModal = document.getElementById('hapus-penulis-modal');
+            const formHapus = document.getElementById('form-hapus-penulis');
             const hapusDesc = document.getElementById('hapus-penulis-desc');
-            const konfirmasiHapusBtn = document.getElementById('btn-konfirmasi-hapus-penulis');
             const batalHapusBtn = document.getElementById('btn-batal-hapus-penulis');
-
-            let activeRow = null;
 
             document.getElementById('penulis-tbody')?.addEventListener('click', (e) => {
                 const row = e.target.closest('.penulis-row');
                 if (!row) return;
+                const penulisId = row.dataset.id;
 
                 if (e.target.closest('.btn-ubah-penulis')) {
-                    activeRow = row;
-                    editNama.value = row.querySelector('.penulis-nama-cell')?.textContent.trim() || '';
-                    editNegara.value = row.querySelector('.penulis-negara-cell')?.textContent.trim() || '';
+                    if (editNama) editNama.value = row.dataset.nama || '';
+                    if (editNegara) editNegara.value = row.dataset.negara || '';
+                    if (formEdit && penulisId) {
+                        formEdit.action = `{{ url('/admin/penulis') }}/${penulisId}`;
+                    }
                     editModal?.classList.add('is-open');
-                } else if (e.target.closest('.btn-hapus-penulis')) {
-                    activeRow = row;
-                    const nama = row.querySelector('.penulis-nama-cell')?.textContent.trim() || 'penulis ini';
-                    if (hapusDesc) hapusDesc.textContent = `Penulis "${nama}" akan dihapus dari daftar.`;
+                }
+
+                if (e.target.closest('.btn-hapus-penulis')) {
+                    if (hapusDesc) {
+                        hapusDesc.textContent = `Data penulis "${row.dataset.nama}" akan dihapus permanen dari sistem.`;
+                    }
+                    if (formHapus && penulisId) {
+                        formHapus.action = `{{ url('/admin/penulis') }}/${penulisId}`;
+                    }
                     hapusModal?.classList.add('is-open');
                 }
             });
 
-            simpanPenulisBtn?.addEventListener('click', () => {
-                if (activeRow) {
-                    const namaVal = editNama.value.trim();
-                    const negaraVal = editNegara.value.trim();
-                    if (namaVal) activeRow.querySelector('.penulis-nama-cell').textContent = namaVal;
-                    if (negaraVal) activeRow.querySelector('.penulis-negara-cell').textContent = negaraVal;
-                }
-                editModal?.classList.remove('is-open');
-                activeRow = null;
+            batalEditBtn?.addEventListener('click', () => editModal?.classList.remove('is-open'));
+            editModal?.addEventListener('click', (e) => {
+                if (e.target === editModal) editModal.classList.remove('is-open');
             });
 
-            batalEditBtn?.addEventListener('click', () => {
-                editModal?.classList.remove('is-open');
-                activeRow = null;
-            });
-
-            konfirmasiHapusBtn?.addEventListener('click', () => {
-                activeRow?.remove();
-                hapusModal?.classList.remove('is-open');
-                activeRow = null;
-                refreshFilter();
-            });
-
-            batalHapusBtn?.addEventListener('click', () => {
-                hapusModal?.classList.remove('is-open');
-                activeRow = null;
+            batalHapusBtn?.addEventListener('click', () => hapusModal?.classList.remove('is-open'));
+            hapusModal?.addEventListener('click', (e) => {
+                if (e.target === hapusModal) hapusModal.classList.remove('is-open');
             });
         });
     </script>

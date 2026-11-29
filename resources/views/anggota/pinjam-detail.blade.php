@@ -1,5 +1,6 @@
 @php
-    $status = $status ?? 'antre'; // 'antre' | 'dipinjam'
+    $status = $status ?? null; // 'antre' | 'dipinjam' | 'dikembalikan' | 'ditolak' | null
+    $rawStatus = $rawStatus ?? null;
     $activeNav = $activeNav ?? 'pinjam'; // 'pengaturan' | 'katalog' | 'pinjam'
 
     $tagStyle = function (string $label): string {
@@ -12,27 +13,20 @@
         };
     };
 
-    $book = $book ?? [
-        'title' => 'Sense and Sensibility',
-        'author' => 'Jane Austen',
-        'categories' => ['Fiksi'],
-        'is_new' => true,
-        'cover' => 'images/book-3.png',
-        'release_year' => '1811',
-        'synopsis' => 'Setelah kehilangan harta warisan, keluarga Dashwood pindah ke Barton Cottage. Elinor menghadapi cinta yang rumit dengan Edward Ferrars, sementara Marianne patah hati karena ditinggalkan John Willoughby. Setelah melewati berbagai konflik dan kekecewaan, Elinor menikahi Edward, sedangkan Marianne menikahi Kolonel Brandon.',
-        // Data khusus status Antre
-        'available_again' => '01-01-2027',
-        'queue_expired_at' => '06-01-2026',
-        // Data khusus status Dipinjam
-        'borrowed_at' => '19-12-2026',
-        'expired_at' => '24-12-2026',
-        'remaining_days' => '1 hari',
-        'read_url' => '#baca-buku',
-    ];
-
-    $bookCats = $book['categories'] ?? (isset($book['category']) ? [$book['category']] : []);
-    $isNew = $book['is_new'] ?? true;
+    $book = $book ?? null;
+    $bookCats = $book ? ($book['categories'] ?? (isset($book['category']) ? [$book['category']] : [])) : [];
+    $isNew = $book['is_new'] ?? false;
     $isBorrowed = $status === 'dipinjam';
+    $isReturned = $status === 'dikembalikan';
+    $isRejected = $status === 'ditolak';
+
+    $pageTitle = match ($status) {
+        'dipinjam'     => 'Dipinjam',
+        'dikembalikan' => 'Sudah Dikembalikan',
+        'ditolak'      => 'Pengajuan Ditolak',
+        'antre'        => $rawStatus === 'pending' ? 'Menunggu Persetujuan' : 'Antre',
+        default        => 'Detail Peminjaman',
+    };
 @endphp
 
 <!DOCTYPE html>
@@ -40,7 +34,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>batabutu — {{ $isBorrowed ? 'Dipinjam' : 'Antre' }}</title>
+    <title>batabutu — {{ $pageTitle }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
@@ -105,7 +99,7 @@
             >
 
             <div class="w-full px-5 py-6 flex flex-col items-center gap-6">
-                <a href="{{ url('/preview-landing') }}" class="w-full text-2xl font-extrabold tracking-tight text-[#364152] text-center">
+                <a href="{{ route('home') }}" class="w-full text-2xl font-extrabold tracking-tight text-[#364152] text-center">
                     batabutu
                 </a>
 
@@ -120,7 +114,7 @@
 
                 <nav id="sidebar-nav" class="flex flex-col w-full mt-1 gap-1" aria-label="Navigasi Utama">
                     <a
-                        href="{{ Route::has('settings') ? route('settings') : url('/preview-pengaturan') }}"
+                        href="{{ route('profile.edit') }}"
                         data-nav-key="pengaturan"
                         class="detail-sidebar-link {{ $activeNav === 'pengaturan' ? 'is-active' : '' }}"
                     >
@@ -131,7 +125,19 @@
                     </a>
 
                     <a
-                        href="{{ url('/preview-katalog') }}#katalog-buku"
+                        href="{{ route('home') }}"
+                        data-nav-key="beranda"
+                        class="detail-sidebar-link"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M11.47 3.841a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.061l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.689z" />
+                            <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z" />
+                        </svg>
+                        <span>Beranda</span>
+                    </a>
+
+                    <a
+                        href="{{ route('katalog') }}#katalog-buku"
                         data-nav-key="katalog"
                         class="detail-sidebar-link {{ $activeNav === 'katalog' ? 'is-active' : '' }}"
                     >
@@ -142,14 +148,14 @@
                     </a>
 
                     <a
-                        href="{{ url('/preview-katalog') }}#pinjam-buku"
+                        href="{{ route('dashboard') }}"
                         data-nav-key="pinjam"
                         class="detail-sidebar-link {{ $activeNav === 'pinjam' ? 'is-active' : '' }}"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
                             <path fill-rule="evenodd" d="M6.32 2.577a49.255 49.255 0 0111.36 0c1.497.174 2.57 1.46 2.57 2.93V21a.75.75 0 01-1.085.67L12 18.089l-7.165 3.583A.75.75 0 013.75 21V5.507c0-1.47 1.073-2.756 2.57-2.93z" clip-rule="evenodd" />
                         </svg>
-                        <span>Pinjam Buku</span>
+                        <span>Dashboard</span>
                     </a>
                 </nav>
             </div>
@@ -157,18 +163,27 @@
 
         {{-- Konten Utama Kanan --}}
         <div class="flex-1 min-w-0 bg-white px-6 sm:px-12 pt-6 pb-16">
-            <header class="mb-8">
-                <a href="{{ url('/preview-landing') }}" class="text-xl font-extrabold text-[#2C3E50]">
+            <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
+                <a href="{{ route('home') }}" class="text-xl font-extrabold text-[#2C3E50]">
                     batabutu
                 </a>
+
+                <div class="flex items-center gap-3 text-xs font-semibold">
+                    <a href="{{ route('dashboard') }}" class="px-4 py-1.5 rounded-full bg-[#C9C86E] hover:bg-[#b8b75d] text-white transition">
+                        Dashboard
+                    </a>
+                    <a href="{{ route('katalog') }}" class="px-4 py-1.5 rounded-full border border-slate-200 text-[#2C3E50] hover:bg-slate-50 transition">
+                        Katalog
+                    </a>
+                </div>
             </header>
 
-            <main id="pinjam-detail" class="max-w-5xl">
-                {{-- Header Judul: Doodle di Kiri Teks Antre / Dipinjam --}}
+            <main id="pinjam-detail" class="max-w-5xl space-y-6">
+                {{-- Header Judul: Doodle di Kiri Teks Status --}}
                 <div class="relative flex items-center justify-center min-h-12">
                     <a
-                        href="{{ url('/preview-katalog') }}#pinjam-buku"
-                        aria-label="Kembali ke Pinjam Buku"
+                        href="{{ route('dashboard') }}"
+                        aria-label="Kembali ke Dashboard"
                         class="absolute left-0 p-2 -ml-2 text-[#2C3E50] hover:text-slate-600 transition"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -179,109 +194,184 @@
                     <div class="flex items-center gap-4">
                         <img
                             src="{{ asset($isBorrowed ? 'images/doodle-dipinjam.png' : 'images/doodle-antre.png') }}"
-                            alt="Maskot {{ $isBorrowed ? 'Dipinjam' : 'Antre' }}"
+                            alt="Maskot {{ $pageTitle }}"
                             class="w-12 h-12 object-contain shrink-0"
                             onerror="this.style.display='none'"
                         >
                         <h1 class="text-2xl sm:text-[26px] font-black text-[#E6CD78]">
-                            {{ $isBorrowed ? 'Dipinjam' : 'Antre' }}
+                            {{ $pageTitle }}
                         </h1>
                     </div>
                 </div>
 
-                {{-- Baris Utama: Buku di Kiri, Tahun Rilis & Sinopsis di Samping Kanan --}}
-                <div class="mt-6 sm:mt-14 flex flex-col md:flex-row items-start gap-10 md:gap-14 md:pl-9">
-                    {{-- Kiri: Sampul Buku Lebih Besar Sedikit + Judul + Penulis + Kategori --}}
-                    <div class="w-full md:w-56 shrink-0 flex flex-col items-center text-center">
-                        <div class="w-48 md:w-56 aspect-[2/3] overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs mb-3.5">
-                            <img
-                                src="{{ asset($book['cover']) }}"
-                                alt="{{ $book['title'] }}"
-                                onerror="this.onerror=null; this.src='https://placehold.co/320x480/F8E5C2/2C3E50?text={{ urlencode($book['title']) }}';"
-                                class="w-full h-full object-cover"
-                            >
-                        </div>
+                @if (session('success'))
+                    <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-xs sm:text-sm font-semibold text-emerald-800">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
-                        <h2 class="text-sm font-bold text-[#2C3E50] leading-snug">
-                            {{ $book['title'] }}
-                        </h2>
-                        <p class="text-xs font-medium text-[#2C3E50]/85 mt-1">
-                            {{ $book['author'] }}
+                @if (session('error'))
+                    <div class="rounded-2xl border border-rose-200 bg-rose-50 px-5 py-3.5 text-xs sm:text-sm font-semibold text-rose-700">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
+                @if (! $book)
+                    <div class="rounded-2xl border border-slate-100 bg-[#FAF9F6] p-10 text-center space-y-4">
+                        <p class="text-sm font-semibold text-slate-600">
+                            Belum ada data peminjaman atau antrean aktif untuk ditampilkan.
                         </p>
+                        <div class="flex flex-wrap items-center justify-center gap-3">
+                            <a href="{{ route('katalog') }}" class="px-6 py-2.5 rounded-full bg-[#C9C86E] hover:bg-[#b8b75d] text-white text-xs sm:text-sm font-semibold transition">
+                                Jelajahi Katalog
+                            </a>
+                            <a href="{{ route('dashboard') }}" class="px-6 py-2.5 rounded-full border border-slate-300 text-slate-600 hover:bg-white text-xs sm:text-sm font-semibold transition">
+                                Kembali ke Dashboard
+                            </a>
+                        </div>
+                    </div>
+                @else
+                    {{-- Baris Utama: Buku di Kiri, Tahun Rilis & Sinopsis di Samping Kanan --}}
+                    <div class="mt-6 sm:mt-10 flex flex-col md:flex-row items-start gap-10 md:gap-14 md:pl-9">
+                        {{-- Kiri: Sampul Buku + Judul + Penulis + Kategori --}}
+                        <div class="w-full md:w-56 shrink-0 flex flex-col items-center text-center">
+                            <div class="w-48 md:w-56 aspect-[2/3] overflow-hidden rounded-lg bg-slate-100 border border-slate-200/80 shadow-xs mb-3.5">
+                                <img
+                                    src="{{ asset($book['cover']) }}"
+                                    alt="{{ $book['title'] }}"
+                                    onerror="this.onerror=null; this.src='https://placehold.co/320x480/F8E5C2/2C3E50?text={{ urlencode($book['title']) }}';"
+                                    class="w-full h-full object-cover"
+                                >
+                            </div>
 
-                        <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs font-semibold mt-1.5">
-                            @if ($isNew)
-                                <span class="{{ $tagStyle('Baru') }}">Baru</span>
-                            @endif
-                            @if ($isNew && count($bookCats) > 0)
-                                <span class="text-slate-300">&middot;</span>
-                            @endif
-                            @foreach ($bookCats as $idx => $cat)
-                                <span class="{{ $tagStyle($cat) }}">{{ $cat }}</span>
-                                @if ($idx < count($bookCats) - 1)
+                            <h2 class="text-sm font-bold text-[#2C3E50] leading-snug">
+                                {{ $book['title'] }}
+                            </h2>
+                            <p class="text-xs font-medium text-[#2C3E50]/85 mt-1">
+                                {{ $book['author'] }}
+                            </p>
+
+                            <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs font-semibold mt-1.5">
+                                @if ($isNew)
+                                    <span class="{{ $tagStyle('Baru') }}">Baru</span>
+                                @endif
+                                @if ($isNew && count($bookCats) > 0)
                                     <span class="text-slate-300">&middot;</span>
                                 @endif
-                            @endforeach
-                        </div>
-                    </div>
-
-                    {{-- Kanan: Tahun Rilis & Sinopsis Turun ke Bawah, Lalu Baris Tanggal Sejajar --}}
-                    <div class="flex-1 min-w-0 space-y-7 text-xs sm:text-sm text-[#2C3E50] pt-5 md:pt-24">
-                        <div>
-                            <span class="font-bold">Tahun rilis:</span>
-                            <span class="font-medium">{{ $book['release_year'] }}</span>
+                                @foreach ($bookCats as $idx => $cat)
+                                    <span class="{{ $tagStyle($cat) }}">{{ $cat }}</span>
+                                    @if ($idx < count($bookCats) - 1)
+                                        <span class="text-slate-300">&middot;</span>
+                                    @endif
+                                @endforeach
+                            </div>
                         </div>
 
-                        <p class="leading-relaxed text-[#2C3E50]/90 max-w-2xl">
-                            <span class="font-bold text-[#2C3E50]">Sinopsis:</span>
-                            {{ $book['synopsis'] }}
-                        </p>
+                        {{-- Kanan: Tahun Rilis & Sinopsis, Lalu Aksi & Tanggal --}}
+                        <div class="flex-1 min-w-0 space-y-7 text-xs sm:text-sm text-[#2C3E50] pt-4 md:pt-16">
+                            <div>
+                                <span class="font-bold">Tahun rilis:</span>
+                                <span class="font-medium">{{ $book['release_year'] }}</span>
+                            </div>
 
-                        @if ($isBorrowed)
-                            <div class="pt-3 flex flex-wrap items-start gap-6 sm:gap-10">
-                                <a
-                                    href="{{ $book['read_url'] ?? '#' }}"
-                                    class="px-7 py-2.5 rounded-full bg-[#B9DFEC] hover:bg-[#A6D4E4] text-white text-xs sm:text-sm font-semibold transition shrink-0"
-                                >
-                                    Baca
-                                </a>
+                            <p class="leading-relaxed text-[#2C3E50]/90 max-w-2xl">
+                                <span class="font-bold text-[#2C3E50]">Sinopsis:</span>
+                                {{ $book['synopsis'] }}
+                            </p>
 
-                                <div class="flex flex-wrap items-start gap-8 sm:gap-12 pt-1.5">
+                            @if ($isBorrowed)
+                                <div class="pt-3 space-y-5">
+                                    <div class="flex flex-wrap items-center gap-3">
+                                        <a
+                                            href="{{ $book['read_url'] }}"
+                                            class="px-7 py-2.5 rounded-full bg-[#B9DFEC] hover:bg-[#A6D4E4] text-white text-xs sm:text-sm font-semibold transition shrink-0"
+                                        >
+                                            Baca E-Book
+                                        </a>
+
+                                        @if (! empty($book['early_return_url']))
+                                            <form method="POST" action="{{ $book['early_return_url'] }}" onsubmit="return confirm('Kembalikan akses buku ini lebih awal?');">
+                                                @csrf
+                                                <button
+                                                    type="submit"
+                                                    class="px-6 py-2.5 rounded-full border border-[#C96A5B] text-[#C96A5B] hover:bg-rose-50 text-xs sm:text-sm font-semibold transition cursor-pointer"
+                                                >
+                                                    Kembalikan Lebih Awal
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
+
+                                    <div class="flex flex-wrap items-start gap-8 sm:gap-12 pt-1">
+                                        <div class="text-xs sm:text-sm font-semibold text-[#3E4C59]">
+                                            Tanggal Peminjaman: <span class="font-bold">{{ $book['borrowed_at'] }}</span>
+                                        </div>
+
+                                        <div class="space-y-1.5 text-xs sm:text-sm">
+                                            <div class="font-semibold text-[#3E4C59]">
+                                                Kedaluwarsa: <span class="font-bold">{{ $book['expired_at'] }}</span>
+                                            </div>
+                                            <div class="font-semibold text-[#C8645B]">
+                                                Sisa masa: <span class="font-bold">{{ $book['remaining_days'] }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @elseif ($isReturned)
+                                <div class="pt-3 space-y-4">
+                                    <div class="flex flex-wrap items-center gap-4">
+                                        <span class="px-5 py-2 rounded-full bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-semibold">
+                                            Sudah Dikembalikan
+                                        </span>
+                                        <a
+                                            href="{{ $book['detail_buku_url'] }}"
+                                            class="px-6 py-2 rounded-full bg-[#D9B67C] hover:bg-[#C8A064] text-white text-xs sm:text-sm font-semibold transition"
+                                        >
+                                            Lihat Detail / Pinjam Lagi
+                                        </a>
+                                    </div>
+                                    <div class="flex flex-wrap gap-6 text-xs sm:text-sm font-semibold text-[#3E4C59]">
+                                        <div>Tanggal Peminjaman: <span class="font-bold">{{ $book['borrowed_at'] }}</span></div>
+                                        <div>Tanggal Dikembalikan: <span class="font-bold">{{ $book['returned_at'] }}</span></div>
+                                    </div>
+                                </div>
+                            @elseif ($isRejected)
+                                <div class="pt-3 space-y-4">
+                                    <div class="flex flex-wrap items-center gap-4">
+                                        <span class="px-5 py-2 rounded-full bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold">
+                                            Pengajuan Ditolak
+                                        </span>
+                                        <a
+                                            href="{{ $book['detail_buku_url'] }}"
+                                            class="px-6 py-2 rounded-full border border-[#C8A064] text-[#C8A064] hover:bg-[#FAF9F6] text-xs sm:text-sm font-semibold transition"
+                                        >
+                                            Kembali ke Detail Buku
+                                        </a>
+                                    </div>
+                                </div>
+                            @else
+                                <div class="pt-3 flex flex-wrap items-center gap-6 sm:gap-8">
+                                    <button
+                                        type="button"
+                                        disabled
+                                        class="px-6 py-2.5 rounded-full bg-[#F7DDA6] text-[#2C3E50] text-xs sm:text-sm font-semibold cursor-not-allowed"
+                                    >
+                                        {{ $rawStatus === 'pending' ? 'Menunggu Persetujuan' : 'Dalam Antrean (Belum Tersedia)' }}
+                                    </button>
+
                                     <div class="text-xs sm:text-sm font-semibold text-[#3E4C59]">
-                                        Tanggal Peminjaman: <span class="font-bold">{{ $book['borrowed_at'] }}</span>
+                                        {{ $rawStatus === 'pending' ? 'Tanggal Pengajuan:' : 'Tersedia Kembali:' }}
+                                        <span class="font-bold">{{ $rawStatus === 'pending' ? $book['borrowed_at'] : $book['available_again'] }}</span>
                                     </div>
 
-                                    <div class="space-y-1.5 text-xs sm:text-sm">
-                                        <div class="font-semibold text-[#3E4C59]">
-                                            Kedaluwarsa: <span class="font-bold">{{ $book['expired_at'] }}</span>
-                                        </div>
-                                        <div class="font-semibold text-[#C8645B]">
-                                            Sisa masa: <span class="font-bold">{{ $book['remaining_days'] }}</span>
-                                        </div>
+                                    <div class="text-xs sm:text-sm font-semibold text-[#3E4C59]">
+                                        Kedaluwarsa: <span class="font-bold">{{ $book['queue_expired_at'] }}</span>
                                     </div>
                                 </div>
-                            </div>
-                        @else
-                            <div class="pt-3 flex flex-wrap items-center gap-6 sm:gap-8">
-                                <button
-                                    type="button"
-                                    disabled
-                                    class="px-6 py-2.5 rounded-full bg-[#E5E5E5] text-white text-xs sm:text-sm font-semibold cursor-not-allowed"
-                                >
-                                    Belum Tersedia
-                                </button>
-
-                                <div class="text-xs sm:text-sm font-semibold text-[#3E4C59]">
-                                    Tersedia Kembali: <span class="font-bold">{{ $book['available_again'] }}</span>
-                                </div>
-
-                                <div class="text-xs sm:text-sm font-semibold text-[#3E4C59]">
-                                    Kedaluwarsa: <span class="font-bold">{{ $book['queue_expired_at'] }}</span>
-                                </div>
-                            </div>
-                        @endif
+                            @endif
+                        </div>
                     </div>
-                </div>
+                @endif
             </main>
         </div>
     </div>

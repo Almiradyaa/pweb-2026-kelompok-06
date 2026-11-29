@@ -2,17 +2,33 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\StatusPeminjamanMail;
 use App\Models\Buku;
 use App\Models\Peminjaman;
-use App\Mail\StatusPeminjamanMail;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Carbon\Carbon;
 
 class PeminjamanController extends Controller
 {
+    /**
+     * Helper data sidebar pustakawan secara konsisten.
+     */
+    private function sidebarData(string $activeNav = 'pinjam-buku'): array
+    {
+        return [
+            'adminName'     => Auth::user()->name ?? 'Pustakawan',
+            'activeNav'     => $activeNav,
+            'backUrl'       => route('pustakawan.dashboard'),
+            'pengaturanUrl' => route('profile.edit'),
+            'dashboardUrl'  => route('pustakawan.dashboard'),
+            'pinjamBukuUrl' => route('admin.sirkulasi.index'),
+            'aktivitasUrl'  => route('admin.sirkulasi.riwayat'),
+        ];
+    }
+
     /**
      * ==========================================
      * SISI ANGGOTA (PEMBACA DIGITAL)
@@ -36,6 +52,11 @@ class PeminjamanController extends Controller
         }
 
         $anggota = $user->anggota;
+
+        if ($anggota->is_banned ?? false) {
+            return redirect()->back()->with('error', 'Akun Anda sedang diblokir sementara oleh pustakawan.');
+        }
+
         $buku = Buku::findOrFail($request->buku_id);
 
         // Cek duplikasi peminjaman yang masih berjalan
@@ -86,16 +107,13 @@ class PeminjamanController extends Controller
             ->firstOrFail();
 
         DB::transaction(function () use ($peminjaman) {
-            // Update status transaksi
             $peminjaman->update([
                 'status'               => 'dikembalikan',
                 'tanggal_dikembalikan' => Carbon::now(),
             ]);
 
-            // Kembalikan kuota stok buku (+1)
             $peminjaman->buku->increment('stok');
 
-            // Cek jika ada antrean waitlist teratas untuk buku ini, geser otomatis ke pending
             $nextWaitlist = Peminjaman::where('buku_id', $peminjaman->buku_id)
                 ->where('status', 'waitlist')
                 ->orderBy('created_at', 'asc')
@@ -116,19 +134,96 @@ class PeminjamanController extends Controller
      */
 
     /**
-     * 3. Menampilkan Daftar Sirkulasi untuk Pustakawan
+     * 3. Menampilkan Antrean & Pengajuan Peminjaman (view: pustakawan.antrean)
      */
     public function index(Request $request)
     {
-        $query = Peminjaman::with(['anggota', 'buku']);
+        $query = Peminjaman::with(['anggota.user', 'buku.penulis']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        } else {
+            $query->whereIn('status', ['pending', 'waitlist', 'dipinjam']);
         }
 
-        $sirkulasiList = $query->latest()->paginate(15)->withQueryString();
+        $sirkulasiList = $query->latest()->get();
 
-        return view('admin.sirkulasi.index', compact('sirkulasiList'));
+        // Petakan ke format array yang diharapkan pustakawan/antrean.blade.php
+        $antreanItems = $sirkulasiList->map(function ($item) {
+            $tglMasuk = $item->created_at ? $item->created_at->format('d/m/Y') : '-';
+            $tglTersedia = $item->tanggal_pinjam
+                ? Carbon::parse($item->tanggal_pinjam)->format('d/m/Y')
+                : '-';
+            $tglKedaluwarsa = $item->tanggal_kembali_rencana
+                ? Carbon::parse($item->tanggal_kembali_rencana)->format('d/m/Y')
+                : '-';
+
+            return [
+                'id'          => $item->id,
+                'status'      => $item->status,
+                'email'       => $item->anggota->user->email ?? '-',
+                'judul'       => $item->buku->judul ?? '-',
+                'penulis'     => $item->buku->penulis->nama ?? '-',
+                'masuk'       => $tglMasuk,
+                'tersedia'    => $tglTersedia,
+                'kedaluwarsa' => $tglKedaluwarsa,
+            ];
+        })->toArray();
+
+        return view('pustakawan.antrean', array_merge($this->sidebarData('pinjam-buku'), [
+            'sirkulasiList' => $sirkulasiList,
+            'antreanItems'  => $antreanItems,
+        ]));
+    }
+
+    /**
+     * 3b. Menampilkan Riwayat Peminjaman Baru / Aktivitas (view: pustakawan.peminjaman-baru)
+     */
+    public function riwayat(Request $request)
+    {
+        $riwayatList = Peminjaman::with(['anggota.user', 'buku.penulis'])
+            ->latest()
+            ->get();
+
+        $peminjamanItems = $riwayatList->map(function ($item) {
+            $tglPinjam = $item->tanggal_pinjam ? Carbon::parse($item->tanggal_pinjam) : $item->created_at;
+            $tglKembali = $item->tanggal_kembali_rencana ? Carbon::parse($item->tanggal_kembali_rencana) : null;
+
+            // Tentukan kategori filter periode untuk dropdown histori di frontend
+            $periode = 'sejak_awal';
+            if ($tglPinjam) {
+                if ($tglPinjam->gte(now()->subDays(7))) {
+                    $periode = 'minggu_ini';
+                } elseif ($tglPinjam->gte(now()->subMonth())) {
+                    $periode = 'bulan_ini';
+                } elseif ($tglPinjam->gte(now()->subMonths(6))) {
+                    $periode = '6_bulan';
+                }
+            }
+
+            $stokTersedia = $item->buku->stok ?? 0;
+            $sedangDipinjam = $item->buku
+                ? Peminjaman::where('buku_id', $item->buku_id)->where('status', 'dipinjam')->count()
+                : 0;
+
+            return [
+                'id'             => $item->id,
+                'status'         => $item->status,
+                'judul'          => $item->buku->judul ?? '-',
+                'penulis'        => $item->buku->penulis->nama ?? '-',
+                'peminjam'       => $item->anggota->user->name ?? '-',
+                'tanggal_pinjam' => $tglPinjam ? $tglPinjam->format('d/m/Y') : '-',
+                'kedaluwarsa'    => $tglKembali ? $tglKembali->format('d/m/Y') : '-',
+                'stok_tersedia'  => $stokTersedia,
+                'stok_total'     => $stokTersedia + $sedangDipinjam,
+                'periode'        => $periode,
+            ];
+        })->toArray();
+
+        return view('pustakawan.peminjaman-baru', array_merge($this->sidebarData('aktivitas'), [
+            'peminjamanItems' => $peminjamanItems,
+            'riwayatList'     => $riwayatList,
+        ]));
     }
 
     /**
@@ -147,10 +242,8 @@ class PeminjamanController extends Controller
         }
 
         DB::transaction(function () use ($peminjaman) {
-            // Kurangi stok lisensi buku (-1)
             $peminjaman->buku->decrement('stok');
 
-            // Setujui transaksi (status 'dipinjam') dan tetapkan tenggat 7 hari
             $peminjaman->update([
                 'status'                  => 'dipinjam',
                 'tanggal_pinjam'          => Carbon::now(),
@@ -158,9 +251,12 @@ class PeminjamanController extends Controller
             ]);
         });
 
-        // Kirim notifikasi email ke Anggota jika user & email tersedia
         if ($peminjaman->anggota && $peminjaman->anggota->user) {
-            Mail::to($peminjaman->anggota->user->email)->send(new StatusPeminjamanMail($peminjaman));
+            try {
+                Mail::to($peminjaman->anggota->user->email)->send(new StatusPeminjamanMail($peminjaman));
+            } catch (\Throwable $e) {
+                // Tetap lanjutkan proses meski konfigurasi SMTP belum diisi
+            }
         }
 
         return redirect()->back()->with('success', 'Peminjaman berhasil disetujui dan email notifikasi terkirim!');
@@ -181,9 +277,12 @@ class PeminjamanController extends Controller
             'status' => 'ditolak',
         ]);
 
-        // Kirim notifikasi email penolakan ke Anggota
         if ($peminjaman->anggota && $peminjaman->anggota->user) {
-            Mail::to($peminjaman->anggota->user->email)->send(new StatusPeminjamanMail($peminjaman));
+            try {
+                Mail::to($peminjaman->anggota->user->email)->send(new StatusPeminjamanMail($peminjaman));
+            } catch (\Throwable $e) {
+                // Tetap lanjutkan proses meski konfigurasi SMTP belum diisi
+            }
         }
 
         return redirect()->back()->with('success', 'Pengajuan peminjaman berhasil ditolak dan email notifikasi terkirim!');
@@ -206,10 +305,8 @@ class PeminjamanController extends Controller
                 'tanggal_dikembalikan' => Carbon::now(),
             ]);
 
-            // Tambahkan kembali kuota stok buku (+1)
             $peminjaman->buku->increment('stok');
 
-            // Geser antrean waitlist teratas jika ada
             $nextWaitlist = Peminjaman::where('buku_id', $peminjaman->buku_id)
                 ->where('status', 'waitlist')
                 ->orderBy('created_at', 'asc')

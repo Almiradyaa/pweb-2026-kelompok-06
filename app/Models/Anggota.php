@@ -14,11 +14,12 @@ class Anggota extends Model
     protected $table = 'anggota';
 
     protected $fillable = [
-        'user_id',
-        'nomor_anggota',
-        'alamat',
-        'no_telepon',
-    ];
+    'user_id',
+    'nomor_anggota',
+    'alamat',
+    'no_telepon',
+    'is_banned',
+];
 
     /**
      * Relasi anggota dengan user.

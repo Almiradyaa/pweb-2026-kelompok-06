@@ -9,91 +9,10 @@
         };
     };
 
-    $booksMaster = [
-        'beautiful-boy' => [
-            'title' => 'Beautiful Boy',
-            'author' => 'David Sheff',
-            'category' => 'Non-Fiksi',
-            'cover' => 'images/book-4.png',
-            'stock' => 2,
-        ],
-        'persuasion' => [
-            'title' => 'Persuasion',
-            'author' => 'Jane Austen',
-            'category' => 'Fiksi',
-            'cover' => 'images/book-5.png',
-            'stock' => 3,
-        ],
-        'animal-farm' => [
-            'title' => 'Animal Farm',
-            'author' => 'George Orwell',
-            'category' => 'Fiksi',
-            'cover' => 'images/book-6.png',
-            'stock' => 1,
-        ],
-        'trois-petites-lumieres' => [
-            'title' => 'Trois petites lumières',
-            'author' => 'Maria Ramos',
-            'category' => 'Anak',
-            'cover' => 'images/book-1.png',
-            'stock' => 4,
-        ],
-        'diary-of-a-wimpy-kid' => [
-            'title' => 'Diary of a Wimpy Kid',
-            'author' => 'Jeff Kinney',
-            'category' => 'Anak',
-            'cover' => 'images/book-2.png',
-            'stock' => 2,
-        ],
-        'sense-and-sensibility' => [
-            'title' => 'Sense and Sensibility',
-            'author' => 'Jane Austen',
-            'category' => 'Fiksi',
-            'cover' => 'images/book-3.png',
-            'stock' => 1,
-        ],
-        'dead-poets-society' => [
-            'title' => 'Dead Poets Society',
-            'author' => 'Robin Williams',
-            'category' => 'Fiksi',
-            'cover' => 'images/book-7.png',
-            'stock' => 0,
-        ],
-        'marie-antoinette' => [
-            'title' => 'Marie Antoinette',
-            'author' => 'Antonia Fraser',
-            'category' => 'Non-Fiksi',
-            'cover' => 'images/book-8.png',
-            'stock' => 2,
-        ],
-        'north-and-south' => [
-            'title' => 'North and South',
-            'author' => 'Elizabeth Gaskell',
-            'category' => 'Fiksi',
-            'cover' => 'images/book-9.png',
-            'stock' => 1,
-        ],
-    ];
-
-    $popularBooks = $popularBooks ?? [
-        $booksMaster['beautiful-boy'],
-        $booksMaster['persuasion'],
-        $booksMaster['animal-farm'],
-        $booksMaster['trois-petites-lumieres'],
-    ];
-
-    $catalogBooks = $catalogBooks ?? [
-        $booksMaster['trois-petites-lumieres'],
-        $booksMaster['diary-of-a-wimpy-kid'],
-        $booksMaster['sense-and-sensibility'],
-        array_merge($booksMaster['beautiful-boy'], ['stock' => 0]),
-        array_merge($booksMaster['persuasion'], ['stock' => 2]),
-        $booksMaster['animal-farm'],
-        $booksMaster['dead-poets-society'],
-        $booksMaster['marie-antoinette'],
-        $booksMaster['north-and-south'],
-    ];
-
+    $booksMaster = $booksMaster ?? [];
+    $popularBooks = $popularBooks ?? array_slice(array_values($booksMaster), 0, 4);
+    $catalogBooks = $catalogBooks ?? array_values($booksMaster);
+    $searchQuery = $searchQuery ?? (string) request('q', '');
     $filterChips = ['Baru', 'Anak', 'Fiksi', 'Non-fiksi'];
 @endphp
 
@@ -208,6 +127,24 @@
             border-color: #465362;
             color: #FFFFFF;
         }
+
+        .status-chip {
+            padding: 0.38rem 1rem;
+            border-radius: 9999px;
+            border: 1px solid #CBD5E1;
+            background-color: #FFFFFF;
+            color: #475569;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .status-chip.is-active {
+            background-color: #3E4C59;
+            border-color: #3E4C59;
+            color: #FFFFFF;
+        }
     </style>
 </head>
 <body class="min-h-screen bg-[#FAF9F6] text-[#2C3E50] antialiased">
@@ -223,7 +160,7 @@
 
             <div class="w-full px-5 pt-6 pb-6 flex flex-col items-center">
                 <a
-                    href="{{ url('/preview-landing') }}"
+                    href="{{ route('home') }}"
                     class="w-full text-center text-2xl font-extrabold tracking-tight text-[#364152]"
                 >
                     batabutu
@@ -237,19 +174,32 @@
                 >
 
                 <nav id="landing-sidebar-nav" class="flex lg:flex-col items-stretch gap-2 lg:gap-1 w-full" aria-label="Navigasi Landing">
-                    <a
-                        href="{{ Route::has('login') ? route('login') : url('/preview-login') }}"
-                        data-nav-key="auth"
-                        class="landing-sidebar-link"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
-                            <path fill-rule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 00-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 00-2.282.819l-.922 1.597a1.875 1.875 0 00.432 2.385l.84.692c.095.078.17.229.154.43a7.614 7.614 0 000 1.139c.016.2-.059.352-.154.43l-.84.692a1.875 1.875 0 00-.432 2.385l.922 1.597a1.875 1.875 0 002.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 002.28-.819l.923-1.597a1.875 1.875 0 00-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 000-1.139c.016-.2.059-.352.154-.43l.84-.692c.435-.358.6-.94.432-1.385l-.923-1.597a1.875 1.875 0 00-2.28-.818l-1.019.382c-.115.043-.283.031-.45-.082a7.493 7.493 0 00-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 00-1.85-1.567h-1.843zM12 15.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5z" clip-rule="evenodd" />
-                        </svg>
-                        <span>Daftar/Masuk</span>
-                    </a>
+                    @guest
+                        <a
+                            href="{{ route('login') }}"
+                            data-nav-key="auth"
+                            class="landing-sidebar-link"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 00-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 00-2.282.819l-.922 1.597a1.875 1.875 0 00.432 2.385l.84.692c.095.078.17.229.154.43a7.614 7.614 0 000 1.139c.016.2-.059.352-.154.43l-.84.692a1.875 1.875 0 00-.432 2.385l.922 1.597a1.875 1.875 0 002.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 002.28-.819l.923-1.597a1.875 1.875 0 00-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 000-1.139c.016-.2.059-.352.154-.43l.84-.692c.435-.358.6-.94.432-1.385l-.923-1.597a1.875 1.875 0 00-2.28-.818l-1.019.382c-.115.043-.283.031-.45-.082a7.493 7.493 0 00-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 00-1.85-1.567h-1.843zM12 15.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5z" clip-rule="evenodd" />
+                            </svg>
+                            <span>Daftar/Masuk</span>
+                        </a>
+                    @else
+                        <a
+                            href="{{ route('profile.edit') }}"
+                            data-nav-key="profil"
+                            class="landing-sidebar-link"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 00-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 00-2.282.819l-.922 1.597a1.875 1.875 0 00.432 2.385l.84.692c.095.078.17.229.154.43a7.614 7.614 0 000 1.139c.016.2-.059.352-.154.43l-.84.692a1.875 1.875 0 00-.432 2.385l.922 1.597a1.875 1.875 0 002.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 002.28-.819l.923-1.597a1.875 1.875 0 00-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 000-1.139c.016-.2.059-.352.154-.43l.84-.692c.435-.358.6-.94.432-1.385l-.923-1.597a1.875 1.875 0 00-2.28-.818l-1.019.382c-.115.043-.283.031-.45-.082a7.493 7.493 0 00-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 00-1.85-1.567h-1.843zM12 15.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5z" clip-rule="evenodd" />
+                            </svg>
+                            <span>Profil Saya</span>
+                        </a>
+                    @endguest
 
                     <a
-                        href="{{ url('/preview-landing') }}"
+                        href="{{ route('home') }}"
                         data-nav-key="beranda"
                         aria-current="page"
                         class="landing-sidebar-link is-active"
@@ -262,7 +212,7 @@
                     </a>
 
                     <a
-                        href="#katalog-buku"
+                        href="{{ route('katalog') }}"
                         data-nav-key="katalog"
                         class="landing-sidebar-link"
                     >
@@ -273,14 +223,14 @@
                     </a>
 
                     <a
-                        href="#pinjam-buku"
+                        href="{{ auth()->check() ? (auth()->user()->isPustakawan() ? route('pustakawan.dashboard') : route('dashboard')) : '#pinjam-buku' }}"
                         data-nav-key="pinjam"
                         class="landing-sidebar-link"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
                             <path fill-rule="evenodd" d="M6.32 2.577a49.255 49.255 0 0111.36 0c1.497.174 2.57 1.46 2.57 2.93V21a.75.75 0 01-1.085.67L12 18.089l-7.165 3.583A.75.75 0 013.75 21V5.507c0-1.47 1.073-2.756 2.57-2.93z" clip-rule="evenodd" />
                         </svg>
-                        <span>Pinjam Buku</span>
+                        <span>@auth Dashboard @else Pinjam Buku @endauth</span>
                     </a>
                 </nav>
             </div>
@@ -290,11 +240,11 @@
         <div class="flex-1 lg:h-full lg:overflow-y-auto bg-white scroll-smooth">
             {{-- Topbar Pencarian & Profil --}}
             <header class="w-full px-6 md:px-10 pt-6 pb-4 flex flex-wrap items-center justify-between gap-4 border-b border-slate-100">
-                <a href="{{ url('/preview-landing') }}" class="text-xl font-extrabold text-[#2C3E50]">
+                <a href="{{ route('home') }}" class="text-xl font-extrabold text-[#2C3E50]">
                     batabutu
                 </a>
 
-                <form action="#katalog-buku" method="GET" class="flex-1 max-w-xl flex items-center gap-2.5">
+                <form action="{{ route('katalog') }}" method="GET" class="flex-1 max-w-xl flex items-center gap-2.5">
                     <div class="relative flex-1 flex items-center">
                         <span class="pointer-events-none absolute left-4 text-slate-400">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -304,8 +254,8 @@
                         <input
                             type="text"
                             name="q"
-                            value="{{ request('q') }}"
-                            placeholder="Search for books"
+                            value="{{ $searchQuery }}"
+                            placeholder="Cari judul buku, penulis, atau ISBN..."
                             class="w-full pl-11 pr-4 py-2.5 rounded-full bg-slate-100 text-sm text-slate-700 placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-[#C8A064]/50 focus:outline-none"
                         >
                     </div>
@@ -313,22 +263,42 @@
                         type="submit"
                         class="px-5 py-2.5 rounded-full bg-[#D9B67C] hover:bg-[#C8A064] text-white text-sm font-semibold transition cursor-pointer shrink-0"
                     >
-                        Search
+                        Cari
                     </button>
                 </form>
 
                 <div class="flex items-center gap-3">
-                    <a
-                        href="{{ Route::has('login') ? route('login') : url('/preview-login') }}"
-                        class="w-10 h-10 rounded-full overflow-hidden border border-[#C8A064]/70 shrink-0 block"
-                        title="Akun"
-                    >
-                        <img
-                            src="{{ asset('images/avatar default.png') }}"
-                            alt="Avatar Pengguna"
-                            class="w-full h-full object-cover"
+                    @auth
+                        <a
+                            href="{{ auth()->user()->isPustakawan() ? route('pustakawan.dashboard') : route('dashboard') }}"
+                            class="hidden sm:inline-flex px-4 py-2 rounded-full border border-[#C8A064]/70 text-xs font-semibold text-[#2C3E50] hover:bg-[#FAF9F6] transition"
                         >
-                    </a>
+                            Dashboard
+                        </a>
+                        <a
+                            href="{{ route('profile.edit') }}"
+                            class="w-10 h-10 rounded-full overflow-hidden border border-[#C8A064]/70 shrink-0 block"
+                            title="Profil Saya ({{ auth()->user()->name }})"
+                        >
+                            <img
+                                src="{{ asset('images/avatar default.png') }}"
+                                alt="Avatar {{ auth()->user()->name }}"
+                                class="w-full h-full object-cover"
+                            >
+                        </a>
+                    @else
+                        <a
+                            href="{{ route('login') }}"
+                            class="w-10 h-10 rounded-full overflow-hidden border border-[#C8A064]/70 shrink-0 block"
+                            title="Masuk"
+                        >
+                            <img
+                                src="{{ asset('images/avatar default.png') }}"
+                                alt="Avatar Pengguna"
+                                class="w-full h-full object-cover"
+                            >
+                        </a>
+                    @endauth
                 </div>
             </header>
 
@@ -345,18 +315,33 @@
                         </p>
 
                         <div class="pt-2 flex flex-wrap items-center gap-3.5">
-                            <a
-                                href="{{ Route::has('register') ? route('register') : url('/preview-daftar-email') }}"
-                                class="px-6 py-3 rounded-full bg-[#D9B67C] hover:bg-[#C8A064] text-white text-sm font-semibold transition"
-                            >
-                                Daftar Gratis
-                            </a>
-                            <a
-                                href="{{ Route::has('login') ? route('login') : url('/preview-login') }}"
-                                class="px-6 py-3 rounded-full border border-[#C8A064] bg-white hover:bg-[#FAF9F6] text-[#C8A064] text-sm font-semibold transition"
-                            >
-                                Masuk
-                            </a>
+                            @guest
+                                <a
+                                    href="{{ route('register') }}"
+                                    class="px-6 py-3 rounded-full bg-[#D9B67C] hover:bg-[#C8A064] text-white text-sm font-semibold transition"
+                                >
+                                    Daftar Gratis
+                                </a>
+                                <a
+                                    href="{{ route('login') }}"
+                                    class="px-6 py-3 rounded-full border border-[#C8A064] bg-white hover:bg-[#FAF9F6] text-[#C8A064] text-sm font-semibold transition"
+                                >
+                                    Masuk
+                                </a>
+                            @else
+                                <a
+                                    href="{{ auth()->user()->isPustakawan() ? route('pustakawan.dashboard') : route('dashboard') }}"
+                                    class="px-6 py-3 rounded-full bg-[#D9B67C] hover:bg-[#C8A064] text-white text-sm font-semibold transition"
+                                >
+                                    Buka Dashboard
+                                </a>
+                                <a
+                                    href="{{ route('katalog') }}"
+                                    class="px-6 py-3 rounded-full border border-[#C8A064] bg-white hover:bg-[#FAF9F6] text-[#C8A064] text-sm font-semibold transition"
+                                >
+                                    Jelajahi Katalog
+                                </a>
+                            @endguest
                         </div>
                     </div>
 
@@ -374,27 +359,34 @@
 
                 {{-- Populer Sekarang --}}
                 <section class="space-y-6">
-                    <div class="flex items-center gap-3">
-                        <img
-                            src="{{ asset('images/doodle-populer.png') }}"
-                            alt="Maskot Populer"
-                            class="w-10 h-10 object-contain shrink-0"
-                            onerror="this.style.display='none'"
-                        >
-                        <h2 class="text-xl sm:text-2xl font-bold text-[#2C3E50]">
-                            Populer Sekarang
-                        </h2>
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <img
+                                src="{{ asset('images/doodle-populer.png') }}"
+                                alt="Maskot Populer"
+                                class="w-10 h-10 object-contain shrink-0"
+                                onerror="this.style.display='none'"
+                            >
+                            <h2 class="text-xl sm:text-2xl font-bold text-[#2C3E50]">
+                                Populer Sekarang
+                            </h2>
+                        </div>
+
+                        <a href="{{ route('katalog') }}" class="text-xs sm:text-sm font-semibold text-[#C8A064] hover:underline">
+                            Lihat semua &rarr;
+                        </a>
                     </div>
 
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-8 md:pl-4">
-                        @foreach ($popularBooks as $book)
+                        @forelse ($popularBooks as $book)
                             @php
                                 $bookCats = $book['categories'] ?? (isset($book['category']) ? [$book['category']] : []);
-                                $isNew = $book['is_new'] ?? true;
+                                $isNew = $book['is_new'] ?? false;
                                 $allTags = collect($isNew ? ['Baru'] : [])->concat($bookCats)->values();
+                                $detailUrl = $book['url'] ?? (isset($book['id']) ? route('buku.detail.view', ['id' => $book['id']]) : route('katalog'));
                             @endphp
                             <article class="group flex flex-col items-center text-center">
-                                <div class="relative w-48 sm:w-52 aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md transition duration-200 mb-3">
+                                <a href="{{ $detailUrl }}" class="relative w-48 sm:w-52 aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md transition duration-200 mb-3 block">
                                     <img
                                         src="{{ asset($book['cover']) }}"
                                         alt="{{ $book['title'] }}"
@@ -403,14 +395,15 @@
                                     >
                                     <span
                                         class="absolute bottom-2.5 right-2.5 w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center shadow-xs {{ ($book['stock'] ?? 0) > 0 ? 'bg-[#C9C86E]' : 'bg-[#C96A5B]' }}"
+                                        title="{{ ($book['stock'] ?? 0) > 0 ? 'Tersedia (' . $book['stock'] . ')' : 'Habis / Antre' }}"
                                     >
                                         {{ $book['stock'] ?? 0 }}
                                     </span>
-                                </div>
+                                </a>
 
-                                <h3 class="text-sm font-bold text-[#334155] line-clamp-1">
+                                <a href="{{ $detailUrl }}" class="text-sm font-bold text-[#334155] hover:text-[#2563EB] line-clamp-1 transition">
                                     {{ $book['title'] }}
-                                </h3>
+                                </a>
                                 <p class="text-xs font-semibold text-slate-600 line-clamp-1 mt-0.5">
                                     {{ $book['author'] }}
                                 </p>
@@ -424,7 +417,11 @@
                                     @endforeach
                                 </div>
                             </article>
-                        @endforeach
+                        @empty
+                            <p class="col-span-full text-sm text-slate-400 py-4">
+                                Belum ada koleksi buku yang tersedia di perpustakaan.
+                            </p>
+                        @endforelse
                     </div>
                 </section>
 
@@ -453,7 +450,8 @@
                                 <input
                                     id="catalog-search-input"
                                     type="text"
-                                    placeholder="Search"
+                                    value="{{ $searchQuery }}"
+                                    placeholder="Cari buku..."
                                     class="pl-9 pr-4 py-2 rounded-full bg-[#EFEFF1] text-xs sm:text-sm text-[#2C3E50] placeholder:text-[#8E95A0] focus:bg-white focus:ring-2 focus:ring-[#C9C86E]/50 focus:outline-none w-40 sm:w-48"
                                 >
                             </div>
@@ -467,26 +465,45 @@
                                     {{ $chip }}
                                 </button>
                             @endforeach
+
+                            <button
+                                type="button"
+                                data-status-chip="tersedia"
+                                class="status-chip"
+                            >
+                                Tersedia
+                            </button>
+                            <button
+                                type="button"
+                                data-status-chip="habis"
+                                class="status-chip"
+                            >
+                                Antre / Habis
+                            </button>
                         </div>
                     </div>
 
                     <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-7 gap-y-10">
-                        @foreach ($catalogBooks as $book)
+                        @forelse ($catalogBooks as $book)
                             @php
                                 $bookCats = $book['categories'] ?? (isset($book['category']) ? [$book['category']] : []);
-                                $isNew = $book['is_new'] ?? true;
+                                $isNew = $book['is_new'] ?? false;
                                 $allTags = collect($isNew ? ['Baru'] : [])->concat($bookCats)->values();
                                 $filterTokens = collect($bookCats)
                                     ->when($isNew, fn ($c) => $c->push('Baru'))
                                     ->map(fn ($v) => mb_strtolower(trim($v)))
                                     ->implode('|');
+                                $stockCount = (int) ($book['stock'] ?? 0);
+                                $stockStatus = $stockCount > 0 ? 'tersedia' : 'habis';
+                                $detailUrl = $book['url'] ?? (isset($book['id']) ? route('buku.detail.view', ['id' => $book['id']]) : route('katalog'));
                             @endphp
                             <article
                                 class="catalog-item group flex flex-col items-center text-center"
                                 data-categories="{{ $filterTokens }}"
-                                data-search="{{ mb_strtolower($book['title'] . ' ' . $book['author'] . ' ' . implode(' ', $bookCats)) }}"
+                                data-status="{{ $stockStatus }}"
+                                data-search="{{ mb_strtolower($book['title'] . ' ' . $book['author'] . ' ' . implode(' ', $bookCats) . ' ' . ($book['release_year'] ?? '')) }}"
                             >
-                                <div class="relative w-48 sm:w-52 aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md transition duration-200 mb-3.5">
+                                <a href="{{ $detailUrl }}" class="relative w-48 sm:w-52 aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md transition duration-200 mb-3.5 block">
                                     <img
                                         src="{{ asset($book['cover']) }}"
                                         alt="{{ $book['title'] }}"
@@ -494,15 +511,16 @@
                                         class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-200"
                                     >
                                     <span
-                                        class="absolute bottom-3 right-3 w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center shadow-xs {{ ($book['stock'] ?? 0) > 0 ? 'bg-[#C9C86E]' : 'bg-[#C96A5B]' }}"
+                                        class="absolute bottom-3 right-3 w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center shadow-xs {{ $stockCount > 0 ? 'bg-[#C9C86E]' : 'bg-[#C96A5B]' }}"
+                                        title="{{ $stockCount > 0 ? 'Tersedia (' . $stockCount . ')' : 'Stok habis — Antre' }}"
                                     >
-                                        {{ $book['stock'] ?? 0 }}
+                                        {{ $stockCount }}
                                     </span>
-                                </div>
+                                </a>
 
-                                <h3 class="text-sm font-bold text-[#334155] line-clamp-1">
+                                <a href="{{ $detailUrl }}" class="text-sm font-bold text-[#334155] hover:text-[#2563EB] line-clamp-1 transition">
                                     {{ $book['title'] }}
-                                </h3>
+                                </a>
                                 <p class="text-xs font-semibold text-slate-600 line-clamp-1 mt-1">
                                     {{ $book['author'] }}
                                 </p>
@@ -514,9 +532,15 @@
                                         @endif
                                         <span class="{{ $tagStyle($tag) }}">{{ $tag }}</span>
                                     @endforeach
+                                    <span class="text-slate-400 mx-1">&middot;</span>
+                                    <span class="text-slate-400">{{ $book['release_year'] ?? '-' }}</span>
                                 </div>
                             </article>
-                        @endforeach
+                        @empty
+                            <p class="col-span-full text-center text-sm text-slate-400 py-8">
+                                Belum ada buku di katalog saat ini.
+                            </p>
+                        @endforelse
                     </div>
 
                     <p id="catalog-empty-state" class="hidden text-center text-sm text-slate-400 py-6">
@@ -527,11 +551,13 @@
                 <script>
                     document.addEventListener('DOMContentLoaded', () => {
                         const filterButtons = Array.from(document.querySelectorAll('.landing-chip'));
+                        const statusButtons = Array.from(document.querySelectorAll('.status-chip'));
                         const catalogItems = Array.from(document.querySelectorAll('.catalog-item'));
                         const searchInput = document.getElementById('catalog-search-input');
                         const emptyState = document.getElementById('catalog-empty-state');
 
                         let activeFilter = null;
+                        let activeStatus = null;
 
                         function applyCatalogFilter() {
                             const keyword = (searchInput?.value || '').trim().toLowerCase();
@@ -539,17 +565,19 @@
 
                             catalogItems.forEach((item) => {
                                 const categories = (item.dataset.categories || '').split('|').filter(Boolean);
+                                const itemStatus = item.dataset.status || '';
                                 const searchable = item.dataset.search || '';
 
                                 const matchesCategory = !activeFilter || categories.includes(activeFilter.toLowerCase());
+                                const matchesStatus = !activeStatus || itemStatus === activeStatus;
                                 const matchesSearch = !keyword || searchable.includes(keyword);
 
-                                const shouldShow = matchesCategory && matchesSearch;
+                                const shouldShow = matchesCategory && matchesStatus && matchesSearch;
                                 item.classList.toggle('hidden', !shouldShow);
                                 if (shouldShow) visibleCount++;
                             });
 
-                            if (emptyState) {
+                            if (emptyState && catalogItems.length > 0) {
                                 emptyState.classList.toggle('hidden', visibleCount > 0);
                             }
                         }
@@ -569,7 +597,25 @@
                             });
                         });
 
+                        statusButtons.forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                const clicked = btn.dataset.statusChip;
+                                if (activeStatus === clicked) {
+                                    activeStatus = null;
+                                    btn.classList.remove('is-active');
+                                } else {
+                                    activeStatus = clicked;
+                                    statusButtons.forEach((c) => c.classList.remove('is-active'));
+                                    btn.classList.add('is-active');
+                                }
+                                applyCatalogFilter();
+                            });
+                        });
+
                         searchInput?.addEventListener('input', applyCatalogFilter);
+                        if (searchInput?.value) {
+                            applyCatalogFilter();
+                        }
 
                         const navLinks = Array.from(document.querySelectorAll('#landing-sidebar-nav .landing-sidebar-link'));
                         navLinks.forEach((link) => {
@@ -582,7 +628,7 @@
                 </script>
 
                 {{-- Pinjam Buku --}}
-                <section id="pinjam-buku" class="w-full pt-8 pb-20 flex flex-col items-start text-left space-y-2">
+                <section id="pinjam-buku" class="w-full pt-8 pb-20 flex flex-col items-start text-left space-y-4">
                     <div class="flex items-center justify-start gap-2.5">
                         <img
                             src="{{ asset('images/doodle-pinjam.png') }}"
@@ -595,10 +641,27 @@
                         </h2>
                     </div>
 
-                    <div class="w-full flex-1 flex items-center justify-center pt-12 pb-8">
-                        <p class="w-full text-center text-xs sm:text-sm text-slate-500">
-                            Masuk untuk meminjam buku.
-                        </p>
+                    <div class="w-full flex flex-col items-center justify-center pt-10 pb-8 gap-4 rounded-2xl border border-slate-100 bg-[#FAF9F6]/60 px-6">
+                        @guest
+                            <p class="text-center text-xs sm:text-sm text-slate-600">
+                                Masuk untuk meminjam buku, memantau antrean, dan membaca e-book secara digital.
+                            </p>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <a href="{{ route('login') }}" class="px-5 py-2 rounded-full bg-[#D9B67C] hover:bg-[#C8A064] text-white text-xs sm:text-sm font-semibold transition">
+                                    Masuk
+                                </a>
+                                <a href="{{ route('register') }}" class="px-5 py-2 rounded-full border border-[#C8A064] text-[#C8A064] hover:bg-white text-xs sm:text-sm font-semibold transition">
+                                    Daftar Akun
+                                </a>
+                            </div>
+                        @else
+                            <p class="text-center text-xs sm:text-sm text-slate-600">
+                                Halo {{ auth()->user()->name }}, kelola peminjaman aktif dan antrean bukumu di dashboard.
+                            </p>
+                            <a href="{{ auth()->user()->isPustakawan() ? route('pustakawan.dashboard') : route('dashboard') }}" class="px-6 py-2.5 rounded-full bg-[#C9C86E] hover:bg-[#b8b75d] text-white text-xs sm:text-sm font-semibold transition">
+                                Buka Dashboard Saya
+                            </a>
+                        @endguest
                     </div>
                 </section>
             </main>
