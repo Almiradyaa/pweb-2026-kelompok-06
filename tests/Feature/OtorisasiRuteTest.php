@@ -102,4 +102,12 @@ class OtorisasiRuteTest extends TestCase
 
         $this->assertSame('anggota', $user->fresh()->role);
     }
+
+    public function test_dashboard_mengarahkan_pustakawan_ke_dashboard_pustakawan(): void
+    {
+    $pustakawan = User::factory()->create(['role' => 'pustakawan']);
+
+    $this->actingAs($pustakawan)->get('/dashboard')
+        ->assertRedirect(route('pustakawan.dashboard'));
+    }
 }
