@@ -7,6 +7,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PustakawanDashboardController;
 use App\Http\Controllers\Admin\PenulisController;
 use App\Http\Controllers\Admin\AnggotaController;
+use App\Http\Controllers\BacaBukuController;
 
 Route::get('/', fn () => view('anggota.landing'))->name('home');
 
@@ -32,6 +33,12 @@ Route::middleware('auth')->group(function () {
 
 // Rute Terproteksi Berdasarkan Peran (Anggota & Pustakawan)
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    // Baca e-book: hanya peminjam aktif (atau pustakawan), dijaga BukuPolicy@baca
+    Route::get('/baca/{buku}', [BacaBukuController::class, 'show'])
+        ->middleware('can:baca,buku')->name('baca.show');
+    Route::get('/baca/{buku}/berkas', [BacaBukuController::class, 'berkas'])
+        ->middleware('can:baca,buku')->name('baca.berkas');
 
     // Khusus Anggota (Pengajuan & Pengembalian Awal)
     Route::middleware('role:anggota')->group(function () {
