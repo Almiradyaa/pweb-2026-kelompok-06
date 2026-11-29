@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use App\Models\Users;
+use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
 class AppServiceProvider extends ServiceProvider
