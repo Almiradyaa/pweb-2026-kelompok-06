@@ -1,59 +1,94 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# batabutu - Sistem Informasi Perpustakaan Digital (e-Library)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**batabutu** adalah aplikasi web Perpustakaan Digital (*e-Library*) berbasis Laravel yang dirancang untuk memudahkan pengelolaan koleksi buku, data penulis dan anggota, serta sirkulasi peminjaman, antrean (*waitlist*), dan pembacaan e-book secara daring berdasarkan hak akses peran (**Pustakawan** dan **Anggota**).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Fitur Wajib
+- **Autentikasi & Otorisasi Peran:** Registrasi akun baru (otomatis sebagai `anggota`), login, logout, manajemen profil pengguna (ubah nama, email, dan kata sandi), serta pembatasan akses halaman menggunakan *middleware* peran (`pustakawan` dan `anggota`).
+- **Katalog Publik & Pencarian Buku:** Daftar koleksi buku pada halaman beranda (`/`) dan katalog (`/katalog`) lengkap dengan fitur pencarian judul/penulis, filter kategori serta status ketersediaan stok, dan halaman detail informasi serta sinopsis buku (`/detail-buku/{id}`).
+- **Manajemen Koleksi Buku & Penulis (Pustakawan):** CRUD lengkap data buku (`/buku`) dan data penulis (`/admin/penulis`) disertai pengaturan stok, kategori, serta konfirmasi sebelum penghapusan data.
+- **Manajemen Anggota (Pustakawan):** Pengelolaan data anggota perpustakaan (`/admin/anggota`) termasuk pemantauan pinjaman aktif serta fitur pembekuan/aktifkan akun anggota (*ban / unban*).
+- **Sirkulasi Peminjaman & Antrean (Anggota & Pustakawan):**
+  - **Anggota:** Mengajukan peminjaman buku, masuk daftar antrean (*waitlist*) saat stok habis, memantau ringkasan status di dashboard (`/dashboard`) maupun detail transaksi (`/pinjam-detail/{id}`), membaca e-book PDF langsung di peramban (`/baca-buku/{id}`), dan melakukan pengembalian lebih awal.
+  - **Pustakawan:** Memantau statistik ringkasan dan aktivitas terbaru pada dashboard (`/pustakawan/dashboard`), menyetujui atau menolak pengajuan peminjaman, mencatat pengembalian buku (`/admin/sirkulasi`), serta melihat riwayat sirkulasi (`/admin/sirkulasi/riwayat`).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Fitur Tambahan (3 Fitur)
+1. **Unggah File Sampul & E-Book PDF (`Storage`):** Pustakawan dapat mengunggah gambar sampul (*cover*) buku dan berkas e-book format `.pdf` melalui penyimpanan lokal terpublikasi (`storage/app/public` via `php artisan storage:link`) untuk ditampilkan di katalog dan dibaca oleh anggota.
+2. **Notifikasi Email Otomatis (`Laravel Mail`):** Pengiriman email pemberitahuan otomatis kepada anggota ketika status pengajuan peminjaman disetujui atau ditolak oleh pustakawan menggunakan kelas *Mailable* dan konfigurasi SMTP/Mailtrap.
+3. **Pengujian Otomatis (`PHPUnit`):** Pengujian skenario fitur dan otorisasi lintas peran (registrasi, pemisahan akses `pustakawan` vs `anggota`, manajemen profil) menggunakan rangkaian pengujian otomatis (`php artisan test`).
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Teknologi & Library Tambahan
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Backend Framework:** Laravel 12 / 13 (PHP 8.2+)
+- **Frontend & Styling:** Blade Template Engine, Tailwind CSS, Vite, Alpine.js
+- **Database:** MySQL / MariaDB (dengan dukungan SQLite untuk pengujian otomatis)
+- **Autentikasi Starter Kit:** `laravel/breeze` (Blade stack)
+- **Pengujian Otomatis:** `phpunit/phpunit` (bawaan Laravel)
+- **Layanan Mail Pengujian:** SMTP / Mailtrap (untuk notifikasi email sirkulasi)
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Cara Instalasi
 
-### Premium Partners
+Ikuti langkah-langkah berikut untuk menjalankan aplikasi dari hasil *clone* baru di lingkungan lokal:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+# 1. Clone repositori
+git clone https://github.com/<organisasi-atau-username>/pweb-2026-kelompok-06.git
+cd pweb-2026-kelompok-06
 
-## Contributing
+# 2. Instal dependensi PHP dan JavaScript
+composer install
+npm install
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# 3. Salin konfigurasi environment dan buat application key
+cp .env.example .env
+php artisan key:generate
 
-## Code of Conduct
+# 4. Sesuaikan konfigurasi database (DB_DATABASE, DB_USERNAME, DB_PASSWORD)
+#    serta konfigurasi MAIL_* di file .env
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# 5. Jalankan migrasi tabel dan isi data awal (seeder)
+php artisan migrate --seed
 
-## Security Vulnerabilities
+# 6. Buat symbolic link storage agar sampul dan file PDF dapat diakses publik
+php artisan storage:link
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# 7. Jalankan server pengembangan (buka 2 terminal terpisah)
+npm run dev        # Terminal 1 (kompilasi aset Vite/Tailwind)
+php artisan serve  # Terminal 2 (server aplikasi di http://127.0.0.1:8000)
+```
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Akun Uji
+
+Akun berikut tersedia secara otomatis setelah menjalankan `php artisan migrate --seed`:
+
+| Peran | Email | Password |
+| :--- | :--- | :--- |
+| Pustakawan | `pm@batabutu.test` | `password` |
+| Anggota | `anggota@batabutu.test` | `password` |
+
+---
+
+## Anggota Tim
+
+| Nama | NIM | Peran |
+| :--- | :--- | :--- |
+| Dita Ayodya Al Mira | D121241008 | Project Manager (PM) & Dokumentasi / DevOps |
+| Andi Rosiqah S. | D121241030 | Backend Developer 1 |
+| Annisa Latifa Alquraini | D121241038 | Backend Developer 2 |
+| Aulia Dwinastasha Lubis | D121241050 | Frontend / UI Developer 1 |
+| Andi Nurul Aliyah Haris | D121241080 | Frontend / UI Developer 2 |
+| Siti Nurauliya | D121241003 | Database & QA Engineer |
+
+---
+
+## Tautan
+- **Video Demo:** [https://drive.google.com/drive/folders/18EKwsA3w02FH2T5dtE3VmB3FTx8pqE3e?usp=sharing]
