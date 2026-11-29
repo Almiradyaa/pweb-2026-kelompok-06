@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Buku;
 use App\Models\Peminjaman;
+use App\Mail\StatusPeminjamanMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Carbon\Carbon;
 
 class PeminjamanController extends Controller
@@ -62,7 +64,7 @@ class PeminjamanController extends Controller
             ? 'Pengajuan peminjaman berhasil dikirim! Menunggu konfirmasi Pustakawan.'
             : 'Kuota lisensi buku sedang penuh. Kamu telah dimasukkan ke dalam daftar antrean (waitlist).';
 
-        return redirect()->route('dashboard')->with('success', $pesan);
+        return redirect()->back()->with('success', $pesan);
     }
 
     /**
@@ -130,11 +132,11 @@ class PeminjamanController extends Controller
     }
 
     /**
-     * 4. Persetujuan Peminjaman oleh Pustakawan (Approve)
+     * 4. Persetujuan Peminjaman oleh Pustakawan (Approve) + Notifikasi Email
      */
     public function approve($id)
     {
-        $peminjaman = Peminjaman::with('buku')->findOrFail($id);
+        $peminjaman = Peminjaman::with(['buku', 'anggota.user'])->findOrFail($id);
 
         if ($peminjaman->status !== 'pending') {
             return redirect()->back()->with('error', 'Transaksi ini tidak dalam status menunggu persetujuan.');
@@ -156,15 +158,20 @@ class PeminjamanController extends Controller
             ]);
         });
 
-        return redirect()->back()->with('success', 'Peminjaman berhasil disetujui. Akses e-Book aktif selama 7 hari.');
+        // Kirim notifikasi email ke Anggota jika user & email tersedia
+        if ($peminjaman->anggota && $peminjaman->anggota->user) {
+            Mail::to($peminjaman->anggota->user->email)->send(new StatusPeminjamanMail($peminjaman));
+        }
+
+        return redirect()->back()->with('success', 'Peminjaman berhasil disetujui dan email notifikasi terkirim!');
     }
 
     /**
-     * 5. Penolakan Peminjaman oleh Pustakawan (Reject)
+     * 5. Penolakan Peminjaman oleh Pustakawan (Reject) + Notifikasi Email
      */
     public function reject($id)
     {
-        $peminjaman = Peminjaman::findOrFail($id);
+        $peminjaman = Peminjaman::with(['buku', 'anggota.user'])->findOrFail($id);
 
         if ($peminjaman->status !== 'pending') {
             return redirect()->back()->with('error', 'Transaksi ini tidak dapat ditolak.');
@@ -174,7 +181,12 @@ class PeminjamanController extends Controller
             'status' => 'ditolak',
         ]);
 
-        return redirect()->back()->with('success', 'Pengajuan peminjaman berhasil ditolak.');
+        // Kirim notifikasi email penolakan ke Anggota
+        if ($peminjaman->anggota && $peminjaman->anggota->user) {
+            Mail::to($peminjaman->anggota->user->email)->send(new StatusPeminjamanMail($peminjaman));
+        }
+
+        return redirect()->back()->with('success', 'Pengajuan peminjaman berhasil ditolak dan email notifikasi terkirim!');
     }
 
     /**
@@ -182,7 +194,7 @@ class PeminjamanController extends Controller
      */
     public function returnBook($id)
     {
-        $peminjaman = Peminjaman::with('buku')->findOrFail($id);
+        $peminjaman = Peminjaman::with(['buku'])->findOrFail($id);
 
         if ($peminjaman->status !== 'dipinjam') {
             return redirect()->back()->with('error', 'Buku ini tidak dalam status aktif dipinjam.');
