@@ -1,98 +1,100 @@
 @php
     $tagStyle = function (string $label): string {
         return match (mb_strtolower(trim($label))) {
-            'baru', 'baru tiba' => 'text-[#E5BE78]',
-            'anak' => 'text-[#95A652]',
-            'fiksi' => 'text-[#8EB9D6]',
-            'non-fiksi', 'non-fiks' => 'text-[#E39B6D]',
+            'baru', 'baru tiba' => 'text-[#F2BE85]',
+            'anak' => 'text-[#C9C86E]',
+            'fiksi' => 'text-[#8FD3EC]',
+            'non-fiksi', 'non-fiks' => 'text-[#64748B]',
             default => 'text-slate-400',
         };
     };
 
     $booksMaster = [
-            'beautiful-boy' => [
-                'title' => 'Beautiful Boy',
-                'author' => 'David Sheff',
-                'category' => 'Non-Fiksi',
-                'cover' => 'images/book-4.png',
-                'stock' => 2,
-            ],
-            'persuasion' => [
-                'title' => 'Persuasion',
-                'author' => 'Jane Austen',
-                'category' => 'Fiksi',
-                'cover' => 'images/book-5.png',
-                'stock' => 3,
-            ],
-            'animal-farm' => [
-                'title' => 'Animal Farm',
-                'author' => 'George Orwell',
-                'category' => 'Fiksi',
-                'cover' => 'images/book-6.png',
-                'stock' => 1,
-            ],
-            'trois-petites-lumieres' => [
-                'title' => 'Trois petites lumières',
-                'author' => 'Maria Ramos',
-                'category' => 'Anak',
-                'cover' => 'images/book-1.png',
-                'stock' => 4,
-            ],
-            'diary-of-a-wimpy-kid' => [
-                'title' => 'Diary of a Wimpy Kid',
-                'author' => 'Jeff Kinney',
-                'category' => 'Anak',
-                'cover' => 'images/book-2.png',
-                'stock' => 2,
-            ],
-            'sense-and-sensibility' => [
-                'title' => 'Sense and Sensibility',
-                'author' => 'Jane Austen',
-                'category' => 'Fiksi',
-                'cover' => 'images/book-3.png',
-                'stock' => 1,
-            ],
-            'dead-poets-society' => [
-                'title' => 'Dead Poets Society',
-                'author' => 'Robin Williams',
-                'category' => 'Fiksi',
-                'cover' => 'images/book-7.png',
-                'stock' => 0,
-            ],
-            'marie-antoinette' => [
-                'title' => 'Marie Antoinette',
-                'author' => 'Antonia Fraser',
-                'category' => 'Non-Fiksi',
-                'cover' => 'images/book-8.png',
-                'stock' => 2,
-            ],
-            'north-and-south' => [
-                'title' => 'North and South',
-                'author' => 'Elizabeth Gaskell',
-                'category' => 'Fiksi',
-                'cover' => 'images/book-9.png',
-                'stock' => 1,
-            ],
-        ];
+        'beautiful-boy' => [
+            'title' => 'Beautiful Boy',
+            'author' => 'David Sheff',
+            'category' => 'Non-Fiksi',
+            'cover' => 'images/book-4.png',
+            'stock' => 2,
+        ],
+        'persuasion' => [
+            'title' => 'Persuasion',
+            'author' => 'Jane Austen',
+            'category' => 'Fiksi',
+            'cover' => 'images/book-5.png',
+            'stock' => 3,
+        ],
+        'animal-farm' => [
+            'title' => 'Animal Farm',
+            'author' => 'George Orwell',
+            'category' => 'Fiksi',
+            'cover' => 'images/book-6.png',
+            'stock' => 1,
+        ],
+        'trois-petites-lumieres' => [
+            'title' => 'Trois petites lumières',
+            'author' => 'Maria Ramos',
+            'category' => 'Anak',
+            'cover' => 'images/book-1.png',
+            'stock' => 4,
+        ],
+        'diary-of-a-wimpy-kid' => [
+            'title' => 'Diary of a Wimpy Kid',
+            'author' => 'Jeff Kinney',
+            'category' => 'Anak',
+            'cover' => 'images/book-2.png',
+            'stock' => 2,
+        ],
+        'sense-and-sensibility' => [
+            'title' => 'Sense and Sensibility',
+            'author' => 'Jane Austen',
+            'category' => 'Fiksi',
+            'cover' => 'images/book-3.png',
+            'stock' => 1,
+        ],
+        'dead-poets-society' => [
+            'title' => 'Dead Poets Society',
+            'author' => 'Robin Williams',
+            'category' => 'Fiksi',
+            'cover' => 'images/book-7.png',
+            'stock' => 0,
+        ],
+        'marie-antoinette' => [
+            'title' => 'Marie Antoinette',
+            'author' => 'Antonia Fraser',
+            'category' => 'Non-Fiksi',
+            'cover' => 'images/book-8.png',
+            'stock' => 2,
+        ],
+        'north-and-south' => [
+            'title' => 'North and South',
+            'author' => 'Elizabeth Gaskell',
+            'category' => 'Fiksi',
+            'cover' => 'images/book-9.png',
+            'stock' => 1,
+        ],
+    ];
 
-        $popularBooks = $popularBooks ?? [
-            $booksMaster['beautiful-boy'],
-            $booksMaster['persuasion'],
-            $booksMaster['animal-farm'],
-            $booksMaster['trois-petites-lumieres'],
-        ];
+    $popularBooks = $popularBooks ?? [
+        $booksMaster['beautiful-boy'],
+        $booksMaster['persuasion'],
+        $booksMaster['animal-farm'],
+        $booksMaster['trois-petites-lumieres'],
+    ];
 
-        $catalogBooks = $catalogBooks ?? [
-            $booksMaster['trois-petites-lumieres'],
-            $booksMaster['diary-of-a-wimpy-kid'],
-            $booksMaster['sense-and-sensibility'],
-            array_merge($booksMaster['beautiful-boy'], ['stock' => 0]),
-            array_merge($booksMaster['persuasion'], ['stock' => 2]),
-            $booksMaster['animal-farm'],
-            $booksMaster['dead-poets-society'],
-            $booksMaster['marie-antoinette'],
-            $booksMaster['north-and-south'],
-        ];
+    $catalogBooks = $catalogBooks ?? [
+        $booksMaster['trois-petites-lumieres'],
+        $booksMaster['diary-of-a-wimpy-kid'],
+        $booksMaster['sense-and-sensibility'],
+        array_merge($booksMaster['beautiful-boy'], ['stock' => 0]),
+        array_merge($booksMaster['persuasion'], ['stock' => 2]),
+        $booksMaster['animal-farm'],
+        $booksMaster['dead-poets-society'],
+        $booksMaster['marie-antoinette'],
+        $booksMaster['north-and-south'],
+    ];
+
+    $filterChips = ['Baru', 'Anak', 'Fiksi', 'Non-fiksi'];
 @endphp
 
 <!DOCTYPE html>
@@ -102,45 +104,157 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>batabutu — Perpustakaan & Pinjam Buku</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        :root {
+            --batabutu-accent: #C9C86E;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .landing-sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.85rem 0.5rem;
+            color: #FFFFFF;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 0.5rem;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .landing-sidebar-link:last-child {
+            border-bottom: none;
+        }
+
+        .landing-sidebar-link svg {
+            width: 1.15rem;
+            height: 1.15rem;
+            flex-shrink: 0;
+            fill: currentColor;
+        }
+
+        .landing-sidebar-link:hover,
+        .landing-sidebar-link:focus-visible {
+            color: #FFFFFF;
+            background-color: rgba(255, 255, 255, 0.28);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .landing-sidebar-link:active,
+        .landing-sidebar-link.is-active {
+            color: #2563EB;
+            background-color: rgba(255, 255, 255, 0.34);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .landing-chip {
+            padding: 0.38rem 1.15rem;
+            border-radius: 9999px;
+            border: 1px solid transparent;
+            background-color: #FFFFFF;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .landing-chip[data-chip="Baru"] {
+            border-color: #F4CFA0;
+            color: #F2BE85;
+        }
+
+        .landing-chip[data-chip="Baru"].is-active {
+            background-color: #F2A65A;
+            border-color: #F2A65A;
+            color: #FFFFFF;
+        }
+
+        .landing-chip[data-chip="Anak"] {
+            border-color: #D9D68A;
+            color: #C9C86E;
+        }
+
+        .landing-chip[data-chip="Anak"].is-active {
+            background-color: var(--batabutu-accent);
+            border-color: var(--batabutu-accent);
+            color: #FFFFFF;
+        }
+
+        .landing-chip[data-chip="Fiksi"] {
+            border-color: #BAE3F0;
+            color: #7CC5DF;
+        }
+
+        .landing-chip[data-chip="Fiksi"].is-active {
+            background-color: #8FD3EC;
+            border-color: #8FD3EC;
+            color: #FFFFFF;
+        }
+
+        .landing-chip[data-chip="Non-fiksi"] {
+            border-color: #4A5568;
+            color: #334155;
+        }
+
+        .landing-chip[data-chip="Non-fiksi"].is-active {
+            background-color: #465362;
+            border-color: #465362;
+            color: #FFFFFF;
+        }
+    </style>
 </head>
 <body class="min-h-screen bg-[#FAF9F6] text-[#2C3E50] antialiased">
-    {{-- Pita Hiasan Atas --}}
-    <div class="w-full">
-        <img
-            src="{{ asset('images/Pita.png') }}"
-            alt="Pita Hiasan Atas"
-            class="w-full h-11 object-cover"
-        >
-    </div>
+    <div class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row">
+        {{-- Sidebar Kiri (Pita, Judul Tengah, dan Maskot di Bawahnya) --}}
+        <aside class="w-full lg:w-60 lg:h-full lg:overflow-y-auto shrink-0 bg-[#C9C86E] text-white flex flex-col items-center">
+            <img
+                src="{{ asset('images/Pita.png') }}"
+                alt="Pita Hiasan"
+                class="w-full h-11 object-cover block shrink-0"
+                onerror="this.style.display='none'"
+            >
 
-    <div class="min-h-screen lg:h-[calc(100vh-2.75rem)] lg:overflow-hidden flex flex-col lg:flex-row">
-        {{-- Sidebar Kiri --}}
-<aside class="w-full lg:w-60 lg:h-full lg:overflow-y-auto shrink-0 bg-[#C7C572] text-white px-5 py-6 flex lg:flex-col justify-between items-center lg:items-start">
-            <div class="w-full flex lg:flex-col items-center lg:items-start justify-between gap-6">
-                <a href="{{ url('/preview-landing') }}" class="text-2xl font-extrabold tracking-tight text-[#2C3E50]">
+            <div class="w-full px-5 pt-6 pb-6 flex flex-col items-center">
+                <a
+                    href="{{ url('/preview-landing') }}"
+                    class="w-full text-center text-2xl font-extrabold tracking-tight text-[#364152]"
+                >
                     batabutu
                 </a>
 
-                <nav id="landing-sidebar-nav" class="flex lg:flex-col items-center lg:items-stretch gap-2 lg:gap-1.5 w-auto lg:w-full" aria-label="Navigasi Landing">
+                <img
+                    src="{{ asset('images/Doodle masuk.png') }}"
+                    alt="Maskot Masuk"
+                    class="w-12 h-12 object-contain mt-3 mb-5 shrink-0"
+                    onerror="this.style.display='none'"
+                >
+
+                <nav id="landing-sidebar-nav" class="flex lg:flex-col items-stretch gap-2 lg:gap-1 w-full" aria-label="Navigasi Landing">
                     <a
                         href="{{ Route::has('login') ? route('login') : url('/preview-login') }}"
                         data-nav-key="auth"
-                        class="sidebar-link flex items-center gap-3.5 px-3.5 py-3 border-b border-white/40 rounded-lg text-sm font-semibold text-white hover:bg-[#3E648C]/75 transition"
+                        class="landing-sidebar-link"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
                             <path fill-rule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 00-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 00-2.282.819l-.922 1.597a1.875 1.875 0 00.432 2.385l.84.692c.095.078.17.229.154.43a7.614 7.614 0 000 1.139c.016.2-.059.352-.154.43l-.84.692a1.875 1.875 0 00-.432 2.385l.922 1.597a1.875 1.875 0 002.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 002.28-.819l.923-1.597a1.875 1.875 0 00-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 000-1.139c.016-.2.059-.352.154-.43l.84-.692c.435-.358.6-.94.432-1.385l-.923-1.597a1.875 1.875 0 00-2.28-.818l-1.019.382c-.115.043-.283.031-.45-.082a7.493 7.493 0 00-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 00-1.85-1.567h-1.843zM12 15.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5z" clip-rule="evenodd" />
                         </svg>
                         <span>Daftar/Masuk</span>
                     </a>
 
-                    {{-- Menu Beranda (aktif berwarna biru pada landing page) --}}
                     <a
                         href="{{ url('/preview-landing') }}"
                         data-nav-key="beranda"
                         aria-current="page"
-                        class="sidebar-link is-active flex items-center gap-3.5 px-3.5 py-3 border-b border-white/40 rounded-lg text-sm font-semibold bg-[#3E648C] text-white shadow-xs transition"
+                        class="landing-sidebar-link is-active"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M11.47 3.841a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.061l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.689z" />
                             <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z" />
                         </svg>
@@ -150,9 +264,9 @@
                     <a
                         href="#katalog-buku"
                         data-nav-key="katalog"
-                        class="sidebar-link flex items-center gap-3.5 px-3.5 py-3 border-b border-white/40 rounded-lg text-sm font-semibold text-white hover:bg-[#3E648C]/75 transition"
+                        class="landing-sidebar-link"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M11.25 4.533A9.707 9.707 0 006 3a9.735 9.735 0 00-3.25.555.75.75 0 00-.5.707v14.25a.75.75 0 001 .707A8.237 8.237 0 016 18.75c1.995 0 3.823.707 5.25 1.886V4.533zM12.75 20.636A8.214 8.214 0 0118 18.75c.966 0 1.89.166 2.75.47a.75.75 0 001-.708V4.262a.75.75 0 00-.5-.707A9.735 9.735 0 0018 3a9.707 9.707 0 00-5.25 1.533v16.103z" />
                         </svg>
                         <span>Katalog Buku</span>
@@ -161,9 +275,9 @@
                     <a
                         href="#pinjam-buku"
                         data-nav-key="pinjam"
-                        class="sidebar-link flex items-center gap-3.5 px-3.5 py-3 rounded-lg text-sm font-semibold text-white hover:bg-[#3E648C]/75 transition"
+                        class="landing-sidebar-link"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
                             <path fill-rule="evenodd" d="M6.32 2.577a49.255 49.255 0 0111.36 0c1.497.174 2.57 1.46 2.57 2.93V21a.75.75 0 01-1.085.67L12 18.089l-7.165 3.583A.75.75 0 013.75 21V5.507c0-1.47 1.073-2.756 2.57-2.93z" clip-rule="evenodd" />
                         </svg>
                         <span>Pinjam Buku</span>
@@ -277,35 +391,36 @@
                             @php
                                 $bookCats = $book['categories'] ?? (isset($book['category']) ? [$book['category']] : []);
                                 $isNew = $book['is_new'] ?? true;
+                                $allTags = collect($isNew ? ['Baru'] : [])->concat($bookCats)->values();
                             @endphp
                             <article class="group flex flex-col items-center text-center">
-                                <div class="relative w-48 sm:w-52 aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 mb-3">
+                                <div class="relative w-48 sm:w-52 aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md transition duration-200 mb-3">
                                     <img
                                         src="{{ asset($book['cover']) }}"
                                         alt="{{ $book['title'] }}"
                                         onerror="this.onerror=null; this.src='https://placehold.co/300x400/F8E5C2/2C3E50?text={{ urlencode($book['title']) }}';"
-                                        class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-200"
+                                        class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-200"
                                     >
                                     <span
-                                        class="absolute bottom-2.5 right-2.5 w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center shadow-xs {{ ($book['stock'] ?? 0) > 0 ? 'bg-[#C7C572]' : 'bg-[#C96A5B]' }}"
+                                        class="absolute bottom-2.5 right-2.5 w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center shadow-xs {{ ($book['stock'] ?? 0) > 0 ? 'bg-[#C9C86E]' : 'bg-[#C96A5B]' }}"
                                     >
                                         {{ $book['stock'] ?? 0 }}
                                     </span>
                                 </div>
 
-                                <h3 class="text-sm font-bold text-[#2C3E50] line-clamp-1">
+                                <h3 class="text-sm font-bold text-[#334155] line-clamp-1">
                                     {{ $book['title'] }}
                                 </h3>
-                                <p class="text-xs text-slate-500 line-clamp-1 mt-0.5">
+                                <p class="text-xs font-semibold text-slate-600 line-clamp-1 mt-0.5">
                                     {{ $book['author'] }}
                                 </p>
 
-                                <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold mt-1">
-                                    @if ($isNew)
-                                        <span class="{{ $tagStyle('Baru') }}">Baru</span>
-                                    @endif
-                                    @foreach ($bookCats as $cat)
-                                        <span class="{{ $tagStyle($cat) }}">{{ $cat }}</span>
+                                <div class="flex flex-wrap items-center justify-center text-xs font-semibold mt-1">
+                                    @foreach ($allTags as $idx => $tag)
+                                        @if ($idx > 0)
+                                            <span class="text-slate-400 mx-1">&middot;</span>
+                                        @endif
+                                        <span class="{{ $tagStyle($tag) }}">{{ $tag }}</span>
                                     @endforeach
                                 </div>
                             </article>
@@ -339,38 +454,19 @@
                                     id="catalog-search-input"
                                     type="text"
                                     placeholder="Search"
-                                    class="pl-9 pr-4 py-2 rounded-full bg-slate-100 text-xs sm:text-sm text-slate-700 placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-[#C8A064]/50 focus:outline-none w-40 sm:w-48"
+                                    class="pl-9 pr-4 py-2 rounded-full bg-[#EFEFF1] text-xs sm:text-sm text-[#2C3E50] placeholder:text-[#8E95A0] focus:bg-white focus:ring-2 focus:ring-[#C9C86E]/50 focus:outline-none w-40 sm:w-48"
                                 >
                             </div>
 
-                            <button
-                                type="button"
-                                data-filter="Baru Tiba"
-                                class="catalog-filter-btn px-4 py-2 rounded-full bg-[#F5DEB3] text-[#D89B48] text-xs sm:text-sm font-semibold transition cursor-pointer"
-                            >
-                                Baru Tiba
-                            </button>
-                            <button
-                                type="button"
-                                data-filter="Anak"
-                                class="catalog-filter-btn px-4 py-2 rounded-full border border-[#95A652] bg-white text-[#95A652] hover:bg-[#95A652]/10 text-xs sm:text-sm font-medium transition cursor-pointer"
-                            >
-                                Anak
-                            </button>
-                            <button
-                                type="button"
-                                data-filter="Fiksi"
-                                class="catalog-filter-btn px-4 py-2 rounded-full border border-[#8EB9D6] bg-white text-[#8EB9D6] hover:bg-[#8EB9D6]/10 text-xs sm:text-sm font-medium transition cursor-pointer"
-                            >
-                                Fiksi
-                            </button>
-                            <button
-                                type="button"
-                                data-filter="Non-Fiksi"
-                                class="catalog-filter-btn px-4 py-2 rounded-full border border-[#2C3E50]/70 bg-white text-[#2C3E50] hover:bg-slate-50 text-xs sm:text-sm font-medium transition cursor-pointer"
-                            >
-                                Non-Fiksi
-                            </button>
+                            @foreach ($filterChips as $chip)
+                                <button
+                                    type="button"
+                                    data-chip="{{ $chip }}"
+                                    class="landing-chip"
+                                >
+                                    {{ $chip }}
+                                </button>
+                            @endforeach
                         </div>
                     </div>
 
@@ -379,8 +475,9 @@
                             @php
                                 $bookCats = $book['categories'] ?? (isset($book['category']) ? [$book['category']] : []);
                                 $isNew = $book['is_new'] ?? true;
+                                $allTags = collect($isNew ? ['Baru'] : [])->concat($bookCats)->values();
                                 $filterTokens = collect($bookCats)
-                                    ->when($isNew, fn ($c) => $c->push('Baru Tiba'))
+                                    ->when($isNew, fn ($c) => $c->push('Baru'))
                                     ->map(fn ($v) => mb_strtolower(trim($v)))
                                     ->implode('|');
                             @endphp
@@ -389,33 +486,33 @@
                                 data-categories="{{ $filterTokens }}"
                                 data-search="{{ mb_strtolower($book['title'] . ' ' . $book['author'] . ' ' . implode(' ', $bookCats)) }}"
                             >
-                                <div class="relative w-48 sm:w-52 aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 mb-3.5">
+                                <div class="relative w-48 sm:w-52 aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md transition duration-200 mb-3.5">
                                     <img
                                         src="{{ asset($book['cover']) }}"
                                         alt="{{ $book['title'] }}"
                                         onerror="this.onerror=null; this.src='https://placehold.co/300x400/F8E5C2/2C3E50?text={{ urlencode($book['title']) }}';"
-                                        class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-200"
+                                        class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-200"
                                     >
                                     <span
-                                        class="absolute bottom-3 right-3 w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center shadow-xs {{ ($book['stock'] ?? 0) > 0 ? 'bg-[#C7C572]' : 'bg-[#C96A5B]' }}"
+                                        class="absolute bottom-3 right-3 w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center shadow-xs {{ ($book['stock'] ?? 0) > 0 ? 'bg-[#C9C86E]' : 'bg-[#C96A5B]' }}"
                                     >
                                         {{ $book['stock'] ?? 0 }}
                                     </span>
                                 </div>
 
-                                <h3 class="text-sm font-bold text-[#2C3E50] line-clamp-1">
+                                <h3 class="text-sm font-bold text-[#334155] line-clamp-1">
                                     {{ $book['title'] }}
                                 </h3>
-                                <p class="text-xs text-slate-500 line-clamp-1 mt-1">
+                                <p class="text-xs font-semibold text-slate-600 line-clamp-1 mt-1">
                                     {{ $book['author'] }}
                                 </p>
 
-                                <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold mt-1">
-                                    @if ($isNew)
-                                        <span class="{{ $tagStyle('Baru') }}">Baru</span>
-                                    @endif
-                                    @foreach ($bookCats as $cat)
-                                        <span class="{{ $tagStyle($cat) }}">{{ $cat }}</span>
+                                <div class="flex flex-wrap items-center justify-center text-xs font-semibold mt-1">
+                                    @foreach ($allTags as $idx => $tag)
+                                        @if ($idx > 0)
+                                            <span class="text-slate-400 mx-1">&middot;</span>
+                                        @endif
+                                        <span class="{{ $tagStyle($tag) }}">{{ $tag }}</span>
                                     @endforeach
                                 </div>
                             </article>
@@ -429,43 +526,12 @@
 
                 <script>
                     document.addEventListener('DOMContentLoaded', () => {
-                        const filterButtons = document.querySelectorAll('.catalog-filter-btn');
-                        const catalogItems = document.querySelectorAll('.catalog-item');
+                        const filterButtons = Array.from(document.querySelectorAll('.landing-chip'));
+                        const catalogItems = Array.from(document.querySelectorAll('.catalog-item'));
                         const searchInput = document.getElementById('catalog-search-input');
                         const emptyState = document.getElementById('catalog-empty-state');
 
                         let activeFilter = null;
-
-                        const activeStyles = {
-                            'Baru Tiba': ['bg-[#E5BE78]', 'text-white', 'border-transparent'],
-                            'Anak': ['bg-[#95A652]', 'text-white', 'border-[#95A652]'],
-                            'Fiksi': ['bg-[#8EB9D6]', 'text-white', 'border-[#8EB9D6]'],
-                            'Non-Fiksi': ['bg-[#2C3E50]', 'text-white', 'border-[#2C3E50]'],
-                        };
-
-                        const defaultStyles = {
-                            'Baru Tiba': ['bg-[#F5DEB3]', 'text-[#D89B48]', 'border-transparent'],
-                            'Anak': ['bg-white', 'text-[#95A652]', 'border-[#95A652]'],
-                            'Fiksi': ['bg-white', 'text-[#8EB9D6]', 'border-[#8EB9D6]'],
-                            'Non-Fiksi': ['bg-white', 'text-[#2C3E50]', 'border-[#2C3E50]/70'],
-                        };
-
-                        function syncButtonStyles() {
-                            filterButtons.forEach((btn) => {
-                                const key = btn.dataset.filter;
-                                const allPossible = [
-                                    'bg-[#E5BE78]', 'bg-[#95A652]', 'bg-[#8EB9D6]', 'bg-[#2C3E50]', 'bg-[#F5DEB3]', 'bg-white',
-                                    'text-white', 'text-[#D89B48]', 'text-[#95A652]', 'text-[#8EB9D6]', 'text-[#2C3E50]',
-                                    'border-transparent', 'border-[#95A652]', 'border-[#8EB9D6]', 'border-[#2C3E50]', 'border-[#2C3E50]/70'
-                                ];
-                                btn.classList.remove(...allPossible);
-
-                                const palette = activeFilter === key ? activeStyles[key] : defaultStyles[key];
-                                if (palette) {
-                                    btn.classList.add(...palette);
-                                }
-                            });
-                        }
 
                         function applyCatalogFilter() {
                             const keyword = (searchInput?.value || '').trim().toLowerCase();
@@ -490,22 +556,26 @@
 
                         filterButtons.forEach((btn) => {
                             btn.addEventListener('click', () => {
-                                const clicked = btn.dataset.filter;
-                                activeFilter = activeFilter === clicked ? null : clicked;
-                                syncButtonStyles();
+                                const clicked = btn.dataset.chip;
+                                if (activeFilter === clicked) {
+                                    activeFilter = null;
+                                    btn.classList.remove('is-active');
+                                } else {
+                                    activeFilter = clicked;
+                                    filterButtons.forEach((c) => c.classList.remove('is-active'));
+                                    btn.classList.add('is-active');
+                                }
                                 applyCatalogFilter();
                             });
                         });
 
                         searchInput?.addEventListener('input', applyCatalogFilter);
 
-                        const navLinks = document.querySelectorAll('#landing-sidebar-nav .sidebar-link');
+                        const navLinks = Array.from(document.querySelectorAll('#landing-sidebar-nav .landing-sidebar-link'));
                         navLinks.forEach((link) => {
-                            link.addEventListener('click', () => {
-                                navLinks.forEach((item) => {
-                                    item.classList.remove('is-active', 'bg-[#3E648C]', 'shadow-xs');
-                                });
-                                link.classList.add('is-active', 'bg-[#3E648C]', 'shadow-xs');
+                            link.addEventListener('pointerdown', () => {
+                                navLinks.forEach((item) => item.classList.remove('is-active'));
+                                link.classList.add('is-active');
                             });
                         });
                     });
