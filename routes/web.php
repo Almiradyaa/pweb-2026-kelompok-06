@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BukuController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Admin\PenulisController;
+use App\Http\Controllers\Admin\AnggotaController;
 
 // Halaman Beranda / Landing Page (batabutu)
 Route::get('/', function () {
@@ -38,7 +40,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Khusus pustakawan
     Route::middleware('role:pustakawan')->prefix('admin')->name('admin.')->group(function () {
-        // nanti: resource penulis, anggota, buku (#12, #13)
+        Route::resource('penulis', PenulisController::class)
+            ->parameters(['penulis' => 'penulis'])
+            ->except('show');
+
+        Route::resource('anggota', AnggotaController::class)
+            ->parameters(['anggota' => 'anggota'])
+            ->except('show');
     });
 
     // Khusus anggota
