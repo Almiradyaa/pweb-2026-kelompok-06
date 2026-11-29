@@ -4,8 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Buku extends Model
 {
@@ -25,18 +24,42 @@ class Buku extends Model
     ];
 
     /**
-     * Get the author of the book.
+     * Accessor untuk mendapatkan URL lengkap Sampul Buku
      */
-    public function penulis(): BelongsTo
+    public function getCoverUrlAttribute(): string
     {
-        return $this->belongsTo(Penulis::class);
+        if ($this->cover_path && Storage::disk('public')->exists($this->cover_path)) {
+            return asset('storage/' . $this->cover_path);
+        }
+
+        return asset('images/default-cover.jpg');
     }
 
     /**
-     * Get the borrowing records for the book.
+     * Accessor untuk mendapatkan URL lengkap Berkas PDF e-Book
      */
-    public function peminjaman(): HasMany
+    public function getEbookUrlAttribute(): ?string
     {
-        return $this->hasMany(Peminjaman::class);
+        if ($this->ebook_path && Storage::disk('public')->exists($this->ebook_path)) {
+            return asset('storage/' . $this->ebook_path);
+        }
+
+        return null;
+    }
+
+    /**
+     * Relasi ke Model Penulis
+     */
+    public function penulis()
+    {
+        return $this->belongsTo(Penulis::class, 'penulis_id');
+    }
+
+    /**
+     * Relasi ke Model Peminjaman
+     */
+    public function peminjaman()
+    {
+        return $this->hasMany(Peminjaman::class, 'buku_id');
     }
 }
