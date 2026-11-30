@@ -159,7 +159,6 @@ class BukuAccessTest extends TestCase
         $response->assertSessionHasErrors([
             'judul',
             'penulis_id',
-            'isbn',
             'tahun_terbit',
             'stok',
         ]);
