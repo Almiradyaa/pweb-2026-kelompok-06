@@ -17,6 +17,7 @@ return new class extends Migration
                 ->cascadeOnDelete();
 
             $table->string('judul');
+            $table->string('kategori')->default('Fiksi');
             $table->string('isbn')->unique();
             $table->year('tahun_terbit');
             $table->unsignedInteger('stok')->default(0);

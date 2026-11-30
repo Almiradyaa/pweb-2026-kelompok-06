@@ -44,6 +44,10 @@ class BukuController extends Controller
             });
         }
 
+        if ($request->filled('kategori')) {
+            $query->where('kategori', $request->kategori);
+        }
+
         $bukuList = $query->latest()->get();
 
         $bukuItems = $bukuList->map(function ($buku) {
@@ -107,7 +111,7 @@ class BukuController extends Controller
         $request->merge([
             'judul'        => $request->input('judul', $request->input('title')),
             'penulis_nama' => $request->input('penulis_nama', $request->input('author')),
-            'kategori'     => $request->input('kategori', $request->input('category')),
+            'kategori'     => $request->input('kategori', $request->input('category')) ?: 'Fiksi',
             'tahun_terbit' => $request->input('tahun_terbit', $request->input('release_year')),
             'stok'         => $request->input('stok', $request->input('stock')),
             'deskripsi'    => $request->input('deskripsi', $request->input('synopsis')),
@@ -127,6 +131,7 @@ class BukuController extends Controller
 
         $validated = $request->validate([
             'judul'        => 'required|string|max:255',
+            'kategori'     => 'required|in:Anak,Non-fiksi,Fiksi',
             'penulis_id'   => 'required|exists:penulis,id',
             'isbn'         => 'required|string|max:20|unique:buku,isbn',
             'tahun_terbit' => 'required|integer|digits:4|max:' . (date('Y') + 1),
@@ -138,6 +143,7 @@ class BukuController extends Controller
         ], [
             'judul.required'        => 'Judul buku wajib diisi.',
             'penulis_id.required'   => 'Penulis wajib diisi.',
+            'kategori.required'     => 'Kategori buku wajib dipilih: Anak, Non-fiksi, atau Fiksi.',
             'isbn.unique'           => 'Nomor ISBN ini sudah terdaftar.',
             'tahun_terbit.required' => 'Tahun terbit wajib diisi.',
             'tahun_terbit.digits'   => 'Tahun terbit harus 4 digit angka.',
@@ -209,7 +215,7 @@ class BukuController extends Controller
         $request->merge([
             'judul'        => $request->input('judul', $request->input('title')),
             'penulis_nama' => $request->input('penulis_nama', $request->input('author')),
-            'kategori'     => $request->input('kategori', $request->input('category')),
+            'kategori'     => $request->input('kategori', $request->input('category')) ?: ($buku->kategori ?? 'Fiksi'),
             'tahun_terbit' => $request->input('tahun_terbit', $request->input('release_year')),
             'stok'         => $request->input('stok', $request->input('stock')),
             'deskripsi'    => $request->input('deskripsi', $request->input('synopsis')),
@@ -230,6 +236,7 @@ class BukuController extends Controller
         $validated = $request->validate([
             'judul'        => 'required|string|max:255',
             'penulis_id'   => 'required|exists:penulis,id',
+            'kategori'     => 'required|in:Anak,Non-fiksi,Fiksi',
             'isbn'         => 'required|string|max:20|unique:buku,isbn,' . $id,
             'tahun_terbit' => 'required|integer|digits:4|max:' . (date('Y') + 1),
             'stok'         => 'required|integer|min:0',
@@ -239,6 +246,7 @@ class BukuController extends Controller
             'ebook'        => 'nullable|mimes:pdf|max:10240',
         ], [
             'judul.required'      => 'Judul buku wajib diisi.',
+            'kategori.required'   => 'Kategori buku wajib dipilih.',
             'isbn.unique'         => 'Nomor ISBN ini sudah terdaftar pada buku lain.',
             'tahun_terbit.digits' => 'Tahun terbit harus 4 digit angka.',
             'cover.mimes'         => 'Format gambar sampul harus JPEG, PNG, JPG, atau WEBP.',

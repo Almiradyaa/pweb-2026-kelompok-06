@@ -15,6 +15,7 @@ class Buku extends Model
     protected $fillable = [
         'penulis_id',
         'judul',
+        'kategori',
         'isbn',
         'tahun_terbit',
         'stok',
