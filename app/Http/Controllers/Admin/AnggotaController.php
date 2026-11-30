@@ -37,7 +37,7 @@ class AnggotaController extends Controller
                 ->map(fn ($p) => [
                     'judul'          => $p->buku->judul ?? '-',
                     'tanggal_pinjam' => $p->tanggal_pinjam ? date('d/m/Y', strtotime($p->tanggal_pinjam)) : '-',
-                    'kedaluwarsa'    => $p->tenggat_kembali ? date('d/m/Y', strtotime($p->tenggat_kembali)) : '-',
+                    'kedaluwarsa'    => $p->tanggal_kembali_rencana ? date('d/m/Y', strtotime($p->tanggal_kembali_rencana)) : '-',
                 ])->values()->toArray();
 
             return [
