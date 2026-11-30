@@ -15,7 +15,7 @@
         >
     </div>
 
-    <header class="w-full max-w-3xl mx-auto px-4 pt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
+    <header class="w-full max-w-3xl mx-auto px-4 pt-6 flex items-center justify-between text-sm">
         @php
             $isPustakawan = (auth()->user()->role ?? null) === 'pustakawan';
             $backRoute     = $isPustakawan ? route('pustakawan.dashboard') : route('dashboard');
@@ -26,23 +26,11 @@
             {{ $backLabel }}
         </a>
 
-        <div class="flex items-center gap-4">
-            @unless ($isPustakawan)
-                <a href="{{ route('home') }}" class="font-semibold text-[#3E4C59] hover:underline underline-offset-4">
-                    Beranda
-                </a>
-                <a href="{{ route('katalog') }}" class="font-semibold text-[#C8A064] hover:underline underline-offset-4">
-                    Jelajahi Katalog
-                </a>
-            @endunless
-
-            <form method="POST" action="{{ route('logout') }}" class="inline">
-                @csrf
-                <button type="submit" class="font-semibold text-rose-600 hover:underline underline-offset-4 cursor-pointer">
-                    Keluar
-                </button>
-            </form>
-        </div>
+        @unless ($isPustakawan)
+            <a href="{{ route('katalog') }}" class="font-semibold text-[#C8A064] hover:underline underline-offset-4">
+                Jelajahi Katalog
+            </a>
+        @endunless
     </header>
 
     <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-8 space-y-6">
@@ -70,6 +58,7 @@
             </div>
         @endif
 
+        {{-- Form Informasi Profil --}}
         <section class="rounded-3xl border border-[#C8A064]/50 bg-white p-6 shadow-xs">
             <h2 class="text-lg font-bold text-[#2C3E50] mb-1">Informasi Profil</h2>
             <p class="text-xs text-slate-500 mb-5">Pastikan nama dan email aktif agar urusan pinjam-meminjam lancar.</p>
@@ -119,6 +108,7 @@
             </form>
         </section>
 
+        {{-- Form Ubah Kata Sandi --}}
         <section class="rounded-3xl border border-[#C8A064]/50 bg-white p-6 shadow-xs">
             <h2 class="text-lg font-bold text-[#2C3E50] mb-1">Ubah Kata Sandi</h2>
             <p class="text-xs text-slate-500 mb-5">Gunakan kata sandi yang kuat agar akunmu tetap aman.</p>
@@ -178,6 +168,47 @@
                         class="py-3 px-6 rounded-full bg-[#3E4C59] hover:bg-[#2F3A44] text-white text-sm font-semibold transition cursor-pointer"
                     >
                         Perbarui Kata Sandi
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        {{-- Form Hapus Akun Permanen --}}
+        <section class="rounded-3xl border border-rose-200 bg-rose-50/40 p-6 shadow-xs">
+            <h2 class="text-lg font-bold text-rose-700 mb-1">Hapus Akun</h2>
+            <p class="text-xs text-slate-600 mb-5">
+                Setelah akun dihapus, seluruh data profil dan riwayat akun akan dihapus secara permanen. Masukkan kata sandi Anda untuk mengonfirmasi.
+            </p>
+
+            <form method="POST" action="{{ route('profile.destroy') }}" class="space-y-4">
+                @csrf
+                @method('delete')
+
+                <div>
+                    <label for="delete_password" class="block text-xs font-semibold text-[#2C3E50] mb-1.5 px-2">
+                        Kata Sandi Konfirmasi*
+                    </label>
+                    <input
+                        id="delete_password"
+                        type="password"
+                        name="password"
+                        required
+                        autocomplete="current-password"
+                        placeholder="Masukkan kata sandi saat ini"
+                        class="w-full px-5 py-3 rounded-full border border-rose-300 bg-white text-sm text-slate-700 focus:border-rose-500 focus:outline-none"
+                    >
+                    @error('password', 'userDeletion')
+                        <p class="mt-1 px-3 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="pt-2 flex justify-end">
+                    <button
+                        type="submit"
+                        onclick="return confirm('Yakin ingin menghapus akun Anda secara permanen? Tindakan ini tidak dapat dibatalkan.')"
+                        class="py-3 px-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition cursor-pointer"
+                    >
+                        Hapus Akun Permanen
                     </button>
                 </div>
             </form>
