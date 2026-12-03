@@ -29,7 +29,7 @@
                 <td>
                     <a href="{{ route('admin.penulis.edit', $item) }}">Ubah</a>
                     <form method="POST" action="{{ route('admin.penulis.destroy', $item) }}"
-                          style="display:inline" onsubmit="return confirm('Hapus penulis ini?')">
+                        style="display:inline" onsubmit="return confirm('Hapus penulis ini?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit">Hapus</button>
