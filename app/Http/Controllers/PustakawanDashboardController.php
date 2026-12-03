@@ -8,9 +8,29 @@ use App\Models\Peminjaman;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class PustakawanDashboardController extends Controller
 {
+    private function resolveCoverUrl(?string $path, string $fallback): string
+    {
+        if (blank($path)) {
+            return $fallback;
+        }
+
+        if (Str::startsWith($path, ['http://', 'https://'])) {
+            return $path;
+        }
+
+        $trimmed = ltrim($path, '/');
+
+        if (Str::startsWith($trimmed, ['images/', 'storage/'])) {
+            return asset($trimmed);
+        }
+
+        return asset('storage/' . $trimmed);
+    }
+
     public function index(Request $request)
     {
         $stats = [
@@ -21,6 +41,31 @@ class PustakawanDashboardController extends Controller
             'antrean'         => Peminjaman::where('status', 'waitlist')->count(),
             'dikembalikan'    => Peminjaman::where('status', 'dikembalikan')->count(),
         ];
+
+        $fallbackCovers = [
+            asset('images/book-1.png'),
+            asset('images/book-3.png'),
+            asset('images/book-7.png'),
+            asset('images/book-5.png'),
+            asset('images/book-2.png'),
+            asset('images/book-4.png'),
+            asset('images/book-6.png'),
+            asset('images/book-8.png'),
+            asset('images/book-9.png'),
+            asset('images/book-3.png'),
+        ];
+
+        $rawCovers = Buku::whereNotNull('cover_path')
+            ->latest()
+            ->take(10)
+            ->pluck('cover_path')
+            ->values()
+            ->all();
+
+        $sampul = [];
+        for ($i = 0; $i < 10; $i++) {
+            $sampul[$i] = $this->resolveCoverUrl($rawCovers[$i] ?? null, $fallbackCovers[$i]);
+        }
 
         $antreanTerbaru = Peminjaman::with(['anggota.user', 'buku.penulis'])
             ->whereIn('status', ['pending', 'waitlist'])
@@ -51,13 +96,6 @@ class PustakawanDashboardController extends Controller
                     'tanggal'  => $item->created_at ? $item->created_at->format('d/m/Y') : '-',
                 ];
             })->toArray();
-
-        $sampul = Buku::whereNotNull('cover_path')
-            ->latest()
-            ->take(10)
-            ->pluck('cover_path')
-            ->map(fn ($path) => asset('storage/' . $path))
-            ->toArray();
 
         return view('pustakawan.dashboard', [
             'adminName'        => Auth::user()->name ?? 'Pustakawan',

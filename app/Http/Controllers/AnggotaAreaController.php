@@ -15,26 +15,26 @@ class AnggotaAreaController extends Controller
 {
     private function resolveCover(?Buku $buku): string
     {
-        if (! $buku || ! $buku->cover_path) {
+        $rawCover = $buku?->cover_path ?? $buku?->cover ?? null;
+
+        if (! $rawCover) {
             return asset('images/book-3.png');
         }
 
-        $coverPath = $buku->cover_path;
-
-        if (Str::startsWith($coverPath, ['http://', 'https://'])) {
-            return $coverPath;
+        if (Str::startsWith($rawCover, ['http://', 'https://'])) {
+            return $rawCover;
         }
 
-        if (Str::startsWith($coverPath, ['images/', 'storage/'])) {
-            return asset($coverPath);
+        if (Str::startsWith($rawCover, ['images/', 'storage/'])) {
+            return asset($rawCover);
         }
 
-        if (Storage::disk('public')->exists($coverPath)) {
-            return $buku->cover_url;
+        if (Storage::disk('public')->exists(ltrim($rawCover, '/'))) {
+            return asset('storage/' . ltrim($rawCover, '/'));
         }
 
-        if (file_exists(public_path(ltrim($coverPath, '/')))) {
-            return asset(ltrim($coverPath, '/'));
+        if (file_exists(public_path(ltrim($rawCover, '/')))) {
+            return asset(ltrim($rawCover, '/'));
         }
 
         return asset('images/book-3.png');
@@ -42,23 +42,23 @@ class AnggotaAreaController extends Controller
 
     private function resolveEbook(?Buku $buku): ?string
     {
-        if ($buku?->ebook_url) {
-            return $buku->ebook_url;
-        }
+        $rawEbook = $buku?->ebook_path ?? $buku?->ebook ?? null;
 
-        if ($buku?->ebook_path) {
-            $ebookPath = $buku->ebook_path;
-
-            if (Str::startsWith($ebookPath, ['http://', 'https://'])) {
-                return $ebookPath;
+        if ($rawEbook) {
+            if (Str::startsWith($rawEbook, ['http://', 'https://'])) {
+                return $rawEbook;
             }
 
-            if (file_exists(public_path(ltrim($ebookPath, '/')))) {
-                return asset(ltrim($ebookPath, '/'));
+            if (Str::startsWith($rawEbook, ['storage/', 'books/'])) {
+                return asset($rawEbook);
             }
 
-            if (Storage::disk('public')->exists(ltrim($ebookPath, '/'))) {
-                return asset('storage/' . ltrim($ebookPath, '/'));
+            if (Storage::disk('public')->exists(ltrim($rawEbook, '/'))) {
+                return asset('storage/' . ltrim($rawEbook, '/'));
+            }
+
+            if (file_exists(public_path(ltrim($rawEbook, '/')))) {
+                return asset(ltrim($rawEbook, '/'));
             }
         }
 
@@ -89,6 +89,7 @@ class AnggotaAreaController extends Controller
     {
         $categories = $this->resolveCategories($buku);
         $cover      = $this->resolveCover($buku);
+        $synopsis   = $buku->deskripsi ?? $buku->sinopsis ?? 'Belum ada sinopsis untuk buku ini.';
 
         return [
             'id'           => $buku->id,
@@ -102,7 +103,7 @@ class AnggotaAreaController extends Controller
             'cover_url'    => $cover,
             'stock'        => (int) ($buku->stok ?? 0),
             'release_year' => $buku->tahun_terbit ?? '-',
-            'synopsis'     => $buku->deskripsi ?? 'Belum ada sinopsis untuk buku ini.',
+            'synopsis'     => $synopsis,
             'is_new'       => $buku->created_at && $buku->created_at->gte(now()->subDays(14)),
         ];
     }
@@ -151,8 +152,8 @@ class AnggotaAreaController extends Controller
 
         return view('anggota.landing', [
             'booksMaster'  => $this->formatBooksMaster($allBukus),
-            'popularBooks' => $popularBukus->map(fn ($b) => $this->formatBookCard($b))->toArray(),
-            'catalogBooks' => $catalogBukus->map(fn ($b) => $this->formatBookCard($b))->toArray(),
+            'popularBooks' => $popularBukus->map(fn (Buku $b) => $this->formatBookCard($b))->toArray(),
+            'catalogBooks' => $catalogBukus->map(fn (Buku $b) => $this->formatBookCard($b))->toArray(),
             'bukus'        => $catalogBukus,
             'searchQuery'  => (string) $request->query('q', ''),
         ]);
@@ -252,7 +253,7 @@ class AnggotaAreaController extends Controller
         return view('anggota.catalog', [
             'userName'      => $user->name ?? 'Pengunjung',
             'booksMaster'   => $this->formatBooksMaster($allBukus),
-            'catalogBooks'  => $catalogBukus->map(fn ($b) => $this->formatBookCard($b))->toArray(),
+            'catalogBooks'  => $catalogBukus->map(fn (Buku $b) => $this->formatBookCard($b))->toArray(),
             'bukus'         => $catalogBukus,
             'borrowedBooks' => $borrowedBooks,
             'queuedBooks'   => $queuedBooks,
@@ -293,13 +294,13 @@ class AnggotaAreaController extends Controller
             ? Buku::with('penulis')->where('id', '!=', $buku->id)->latest()->take(3)->get()
             : collect();
 
-        $similarBooks = $similarModels->map(fn ($item) => $this->formatBookCard($item))->toArray();
+        $similarBooks = $similarModels->map(fn (Buku $item) => $this->formatBookCard($item))->toArray();
 
         return view('anggota.detail-buku', [
             'userName'      => $user->name ?? 'Pengunjung',
             'buku'          => $buku,
             'book'          => $bookPayload,
-            'similarBooks'  => $similarBooks,
+            'similarBooks'  => ! empty($similarBooks) ? $similarBooks : null,
             'pinjamanAktif' => $pinjamanAktif,
         ]);
     }

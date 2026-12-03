@@ -191,10 +191,9 @@
                 <div class="flex items-center gap-3.5">
                     <a href="{{ route('profile.edit') }}" class="shrink-0">
                         <img
-                            src="{{ asset('images/avatar default.png') }}"
-                            alt="Avatar {{ $userName }}"
-                            onerror="this.onerror=null; this.src='https://placehold.co/64x64/F8E5C2/2C3E50?text={{ urlencode(substr($userName, 0, 1)) }}';"
-                            class="w-11 h-11 rounded-full object-cover border border-[#C8A064]/70"
+                            src="{{ auth()->user()->avatarUrl() }}"
+                            alt="Foto Profil {{ auth()->user()->name }}"
+                            class="w-10 h-10 rounded-full object-cover"
                         >
                     </a>
                     <div>
