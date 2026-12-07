@@ -230,7 +230,13 @@
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
                             <path fill-rule="evenodd" d="M6.32 2.577a49.255 49.255 0 0111.36 0c1.497.174 2.57 1.46 2.57 2.93V21a.75.75 0 01-1.085.67L12 18.089l-7.165 3.583A.75.75 0 013.75 21V5.507c0-1.47 1.073-2.756 2.57-2.93z" clip-rule="evenodd" />
                         </svg>
-                        <span>@auth Dashboard @else Pinjam Buku @endauth</span>
+                        <span>
+                            @auth
+                                {{ auth()->user()->isPustakawan() ? 'Dashboard' : 'Rak Pinjamanku' }}
+                            @else
+                                Pinjam Buku
+                            @endauth
+                        </span>
                     </a>
                 </nav>
             </div>
@@ -267,13 +273,13 @@
                     </button>
                 </form>
 
-                <div class="flex items-center gap-3">
-                    @auth
+                @auth
+                    <div class="flex items-center gap-3">
                         <a
                             href="{{ auth()->user()->isPustakawan() ? route('pustakawan.dashboard') : route('dashboard') }}"
                             class="hidden sm:inline-flex px-4 py-2 rounded-full border border-[#C8A064]/70 text-xs font-semibold text-[#2C3E50] hover:bg-[#FAF9F6] transition"
                         >
-                            Dashboard
+                            {{ auth()->user()->isPustakawan() ? 'Dashboard' : 'Rak Pinjamanku' }}
                         </a>
                         <a
                             href="{{ route('profile.edit') }}"
@@ -281,25 +287,13 @@
                             title="Profil Saya ({{ auth()->user()->name }})"
                         >
                             <img
-                                src="{{ asset('images/avatar default.png') }}"
-                                alt="Avatar {{ auth()->user()->name }}"
-                                class="w-full h-full object-cover"
+                                src="{{ auth()->user()->avatarUrl() }}"
+                                alt="Foto Profil {{ auth()->user()->name }}"
+                                class="w-10 h-10 rounded-full object-cover"
                             >
                         </a>
-                    @else
-                        <a
-                            href="{{ route('login') }}"
-                            class="w-10 h-10 rounded-full overflow-hidden border border-[#C8A064]/70 shrink-0 block"
-                            title="Masuk"
-                        >
-                            <img
-                                src="{{ asset('images/avatar default.png') }}"
-                                alt="Avatar Pengguna"
-                                class="w-full h-full object-cover"
-                            >
-                        </a>
-                    @endauth
-                </div>
+                    </div>
+                @endauth
             </header>
 
             <main class="px-6 md:px-10 py-8 space-y-14 max-w-6xl">
@@ -313,36 +307,6 @@
                         <p class="text-sm sm:text-base text-slate-600 max-w-lg leading-relaxed">
                             Jika stok habis, kamu bisa masuk antrean dan diberi tahu saat buku tersedia.
                         </p>
-
-                        <div class="pt-2 flex flex-wrap items-center gap-3.5">
-                            @guest
-                                <a
-                                    href="{{ route('register') }}"
-                                    class="px-6 py-3 rounded-full bg-[#D9B67C] hover:bg-[#C8A064] text-white text-sm font-semibold transition"
-                                >
-                                    Daftar Gratis
-                                </a>
-                                <a
-                                    href="{{ route('login') }}"
-                                    class="px-6 py-3 rounded-full border border-[#C8A064] bg-white hover:bg-[#FAF9F6] text-[#C8A064] text-sm font-semibold transition"
-                                >
-                                    Masuk
-                                </a>
-                            @else
-                                <a
-                                    href="{{ auth()->user()->isPustakawan() ? route('pustakawan.dashboard') : route('dashboard') }}"
-                                    class="px-6 py-3 rounded-full bg-[#D9B67C] hover:bg-[#C8A064] text-white text-sm font-semibold transition"
-                                >
-                                    Buka Dashboard
-                                </a>
-                                <a
-                                    href="{{ route('katalog') }}"
-                                    class="px-6 py-3 rounded-full border border-[#C8A064] bg-white hover:bg-[#FAF9F6] text-[#C8A064] text-sm font-semibold transition"
-                                >
-                                    Jelajahi Katalog
-                                </a>
-                            @endguest
-                        </div>
                     </div>
 
                     <div class="md:col-span-5 flex justify-center md:justify-end">
@@ -386,7 +350,7 @@
                                 $detailUrl = $book['url'] ?? (isset($book['id']) ? route('buku.detail.view', ['id' => $book['id']]) : route('katalog'));
                             @endphp
                             <article class="group flex flex-col items-center text-center">
-                                <a href="{{ $detailUrl }}" class="relative w-48 sm:w-52 aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md transition duration-200 mb-3 block">
+                                <a href="{{ $detailUrl }}" class="relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md transition duration-200 mb-3 block">
                                     <img
                                         src="{{ asset($book['cover']) }}"
                                         alt="{{ $book['title'] }}"
@@ -503,7 +467,7 @@
                                 data-status="{{ $stockStatus }}"
                                 data-search="{{ mb_strtolower($book['title'] . ' ' . $book['author'] . ' ' . implode(' ', $bookCats) . ' ' . ($book['release_year'] ?? '')) }}"
                             >
-                                <a href="{{ $detailUrl }}" class="relative w-48 sm:w-52 aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md transition duration-200 mb-3.5 block">
+                                <a href="{{ $detailUrl }}" class="relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md transition duration-200 mb-3.5 block">
                                     <img
                                         src="{{ asset($book['cover']) }}"
                                         alt="{{ $book['title'] }}"
@@ -642,26 +606,18 @@
                     </div>
 
                     <div class="w-full flex flex-col items-center justify-center pt-10 pb-8 gap-4 rounded-2xl border border-slate-100 bg-[#FAF9F6]/60 px-6">
-                        @guest
+                        @auth
                             <p class="text-center text-xs sm:text-sm text-slate-600">
-                                Masuk untuk meminjam buku, memantau antrean, dan membaca e-book secara digital.
-                            </p>
-                            <div class="flex flex-wrap items-center gap-3">
-                                <a href="{{ route('login') }}" class="px-5 py-2 rounded-full bg-[#D9B67C] hover:bg-[#C8A064] text-white text-xs sm:text-sm font-semibold transition">
-                                    Masuk
-                                </a>
-                                <a href="{{ route('register') }}" class="px-5 py-2 rounded-full border border-[#C8A064] text-[#C8A064] hover:bg-white text-xs sm:text-sm font-semibold transition">
-                                    Daftar Akun
-                                </a>
-                            </div>
-                        @else
-                            <p class="text-center text-xs sm:text-sm text-slate-600">
-                                Halo {{ auth()->user()->name }}, kelola peminjaman aktif dan antrean bukumu di dashboard.
+                                Halo {{ auth()->user()->name }}, kelola peminjaman aktif dan antrean bukumu di {{ auth()->user()->isPustakawan() ? 'dashboard' : 'Rak Pinjamanku' }}.
                             </p>
                             <a href="{{ auth()->user()->isPustakawan() ? route('pustakawan.dashboard') : route('dashboard') }}" class="px-6 py-2.5 rounded-full bg-[#C9C86E] hover:bg-[#b8b75d] text-white text-xs sm:text-sm font-semibold transition">
-                                Buka Dashboard Saya
+                                {{ auth()->user()->isPustakawan() ? 'Buka Dashboard Saya' : 'Buka Rak Pinjamanku' }}
                             </a>
-                        @endguest
+                        @else
+                            <p class="text-center text-xs sm:text-sm text-slate-600">
+                                Masuk melalui menu sidebar untuk meminjam buku, memantau antrean, dan membaca e-book secara digital.
+                            </p>
+                        @endauth
                     </div>
                 </section>
             </main>

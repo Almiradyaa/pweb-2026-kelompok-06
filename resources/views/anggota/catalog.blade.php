@@ -1,5 +1,6 @@
 @php
-    $userName = $userName ?? (auth()->user()->name ?? 'Pengunjung');
+    $authUser = auth()->user();
+    $userName = $userName ?? ($authUser?->name ?? 'Pengunjung');
 
     $tagStyle = function (string $label): string {
         return match (mb_strtolower(trim($label))) {
@@ -154,7 +155,6 @@
 </head>
 <body class="min-h-screen bg-[#FAF9F6] text-[#2C3E50] antialiased overflow-x-hidden">
     <div class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row">
-        {{-- Sidebar Kiri (tetap diam di desktop, hanya area kanan yang scroll) --}}
         <aside class="w-full lg:w-60 lg:h-full lg:overflow-y-auto shrink-0 bg-[#C9C86E] text-white flex flex-col items-center">
             <img
                 src="{{ asset('images/Pita.png') }}"
@@ -228,22 +228,20 @@
                     </a>
 
                     <a
-                        href="{{ auth()->check() ? (auth()->user()->isPustakawan() ? route('pustakawan.dashboard') : route('dashboard')) : '#pinjam-buku' }}"
+                        href="{{ auth()->check() ? (method_exists($authUser, 'isPustakawan') && $authUser->isPustakawan() ? route('pustakawan.dashboard') : route('dashboard')) : '#pinjam-buku' }}"
                         data-nav-key="pinjam"
                         class="catalog-sidebar-link"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
                             <path fill-rule="evenodd" d="M6.32 2.577a49.255 49.255 0 0111.36 0c1.497.174 2.57 1.46 2.57 2.93V21a.75.75 0 01-1.085.67L12 18.089l-7.165 3.583A.75.75 0 013.75 21V5.507c0-1.47 1.073-2.756 2.57-2.93z" clip-rule="evenodd" />
                         </svg>
-                        <span>@auth Dashboard @else Pinjam Buku @endauth</span>
+                        <span>@auth Rak Pinjamanku @else Pinjam Buku @endauth</span>
                     </a>
                 </nav>
             </div>
         </aside>
 
-        {{-- Konten Utama Kanan (bagian putih ini yang melakukan scroll) --}}
         <div class="flex-1 lg:h-full lg:overflow-y-auto bg-white scroll-smooth">
-            {{-- Topbar & Sapaan Pengguna --}}
             <header class="w-full px-6 md:px-12 pt-6 pb-5 border-b border-slate-100 space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <a href="{{ route('home') }}" class="text-xl font-extrabold text-[#2C3E50]">
@@ -259,8 +257,8 @@
                                 Daftar
                             </a>
                         @else
-                            <a href="{{ auth()->user()->isPustakawan() ? route('pustakawan.dashboard') : route('dashboard') }}" class="px-4 py-1.5 rounded-full bg-[#C9C86E] hover:bg-[#b8b75d] text-xs font-semibold text-white transition">
-                                Dashboard
+                            <a href="{{ method_exists($authUser, 'isPustakawan') && $authUser->isPustakawan() ? route('pustakawan.dashboard') : route('dashboard') }}" class="px-4 py-1.5 rounded-full bg-[#C9C86E] hover:bg-[#b8b75d] text-xs font-semibold text-white transition">
+                                Rak Pinjamanku
                             </a>
                             <a href="{{ route('profile.edit') }}" class="px-4 py-1.5 rounded-full border border-slate-200 text-xs font-semibold text-[#2C3E50] hover:bg-slate-50 transition">
                                 Profil
@@ -278,10 +276,10 @@
                 <div class="flex items-center gap-3.5">
                     <a href="{{ auth()->check() ? route('profile.edit') : route('login') }}" class="shrink-0">
                         <img
-                            src="{{ asset('images/avatar default.png') }}"
-                            alt="Avatar {{ $userName }}"
-                            onerror="this.onerror=null; this.src='https://placehold.co/64x64/F8E5C2/2C3E50?text={{ urlencode(substr($userName, 0, 1)) }}';"
-                            class="w-11 h-11 rounded-full object-cover border border-[#C8A064]/70"
+                            src="{{ (auth()->check() && method_exists($authUser, 'avatarUrl')) ? $authUser->avatarUrl() : asset('images/avatar default.png') }}"
+                            alt="Foto Profil {{ $userName }}"
+                            onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($userName) }}&background=D8CE85&color=364152';"
+                            class="w-10 h-10 rounded-full object-cover"
                         >
                     </a>
                     <h1 class="text-lg sm:text-xl font-bold text-[#2C3E50]">
@@ -373,13 +371,13 @@
                                 class="catalog-item group flex flex-col items-center text-center"
                                 data-categories="{{ $filterTokens }}"
                                 data-status="{{ $stockStatus }}"
-                                data-search="{{ mb_strtolower($book['title'] . ' ' . $book['author'] . ' ' . implode(' ', $bookCats) . ' ' . ($book['release_year'] ?? '')) }}"
+                                data-search="{{ mb_strtolower(($book['title'] ?? '') . ' ' . ($book['author'] ?? '') . ' ' . implode(' ', $bookCats) . ' ' . ($book['release_year'] ?? '')) }}"
                             >
                                 <a href="{{ $detailUrl }}" class="relative w-44 sm:w-48 aspect-[3/4] rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md mb-3 block transition">
                                     <img
-                                        src="{{ asset($book['cover']) }}"
-                                        alt="{{ $book['title'] }}"
-                                        onerror="this.onerror=null; this.src='https://placehold.co/300x400/F8E5C2/2C3E50?text={{ urlencode($book['title']) }}';"
+                                        src="{{ asset($book['cover'] ?? 'images/book-3.png') }}"
+                                        alt="{{ $book['title'] ?? 'Buku' }}"
+                                        onerror="this.onerror=null; this.src='https://placehold.co/300x400/F8E5C2/2C3E50?text={{ urlencode($book['title'] ?? 'Buku') }}';"
                                         class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-200"
                                     >
                                     <span
@@ -391,10 +389,10 @@
                                 </a>
 
                                 <a href="{{ $detailUrl }}" class="text-sm font-bold text-[#334155] hover:text-[#2563EB] line-clamp-1 transition">
-                                    {{ $book['title'] }}
+                                    {{ $book['title'] ?? '-' }}
                                 </a>
                                 <p class="text-xs font-semibold text-slate-600 line-clamp-1 mt-0.5">
-                                    {{ $book['author'] }}
+                                    {{ $book['author'] ?? '-' }}
                                 </p>
 
                                 <div class="flex flex-wrap items-center justify-center text-xs font-semibold mt-1">
@@ -549,49 +547,19 @@
                                         aria-label="Filter rentang waktu histori"
                                         class="hidden absolute right-0 mt-2 w-48 rounded-2xl bg-white border border-slate-100 shadow-[0_12px_28px_rgba(44,62,80,0.14)] py-2 z-30 text-xs sm:text-sm text-[#3E4C59]"
                                     >
-                                        <button
-                                            type="button"
-                                            role="menuitemradio"
-                                            aria-checked="true"
-                                            data-history-period="all"
-                                            class="history-period-option is-selected w-full text-left px-4 py-2.5 bg-[#4C525A] text-white font-medium transition cursor-pointer"
-                                        >
+                                        <button type="button" role="menuitemradio" aria-checked="true" data-history-period="all" class="history-period-option is-selected w-full text-left px-4 py-2.5 bg-[#4C525A] text-white font-medium transition cursor-pointer">
                                             Sejak awal
                                         </button>
-                                        <button
-                                            type="button"
-                                            role="menuitemradio"
-                                            aria-checked="false"
-                                            data-history-period="6m"
-                                            class="history-period-option w-full text-left px-4 py-2.5 transition cursor-pointer hover:bg-slate-100"
-                                        >
+                                        <button type="button" role="menuitemradio" aria-checked="false" data-history-period="6m" class="history-period-option w-full text-left px-4 py-2.5 transition cursor-pointer hover:bg-slate-100">
                                             6 bulan terakhir
                                         </button>
-                                        <button
-                                            type="button"
-                                            role="menuitemradio"
-                                            aria-checked="false"
-                                            data-history-period="3m"
-                                            class="history-period-option w-full text-left px-4 py-2.5 transition cursor-pointer hover:bg-slate-100"
-                                        >
+                                        <button type="button" role="menuitemradio" aria-checked="false" data-history-period="3m" class="history-period-option w-full text-left px-4 py-2.5 transition cursor-pointer hover:bg-slate-100">
                                             3 bulan terakhir
                                         </button>
-                                        <button
-                                            type="button"
-                                            role="menuitemradio"
-                                            aria-checked="false"
-                                            data-history-period="1m"
-                                            class="history-period-option w-full text-left px-4 py-2.5 transition cursor-pointer hover:bg-slate-100"
-                                        >
+                                        <button type="button" role="menuitemradio" aria-checked="false" data-history-period="1m" class="history-period-option w-full text-left px-4 py-2.5 transition cursor-pointer hover:bg-slate-100">
                                             Bulan ini
                                         </button>
-                                        <button
-                                            type="button"
-                                            role="menuitemradio"
-                                            aria-checked="false"
-                                            data-history-period="1w"
-                                            class="history-period-option w-full text-left px-4 py-2.5 transition cursor-pointer hover:bg-slate-100"
-                                        >
+                                        <button type="button" role="menuitemradio" aria-checked="false" data-history-period="1w" class="history-period-option w-full text-left px-4 py-2.5 transition cursor-pointer hover:bg-slate-100">
                                             Minggu ini
                                         </button>
                                     </div>
@@ -619,38 +587,41 @@
                         <div data-loan-panel="borrowed" class="loan-panel grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-7 gap-y-10 items-start">
                             @foreach ($borrowedBooks as $borrowed)
                                 <article class="group flex flex-col">
-                                    <a href="{{ $borrowed['detail_url'] }}" class="aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md transition duration-200 mb-3.5 block">
+                                    <a href="{{ $borrowed['detail_url'] ?? '#' }}" class="aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md transition duration-200 mb-3.5 block">
                                         <img
-                                            src="{{ asset($borrowed['cover']) }}"
-                                            alt="{{ $borrowed['title'] }}"
-                                            onerror="this.onerror=null; this.src='https://placehold.co/300x400/F8E5C2/2C3E50?text={{ urlencode($borrowed['title']) }}';"
+                                            src="{{ asset($borrowed['cover'] ?? 'images/book-3.png') }}"
+                                            alt="{{ $borrowed['title'] ?? 'Buku' }}"
+                                            onerror="this.onerror=null; this.src='https://placehold.co/300x400/F8E5C2/2C3E50?text={{ urlencode($borrowed['title'] ?? 'Buku') }}';"
                                             class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-200"
                                         >
                                     </a>
-                                    <a href="{{ $borrowed['detail_url'] }}" class="text-sm font-bold text-[#334155] hover:text-[#2563EB] line-clamp-1 transition">
-                                        {{ $borrowed['title'] }}
+                                    <a href="{{ $borrowed['detail_url'] ?? '#' }}" class="text-sm font-bold text-[#334155] hover:text-[#2563EB] line-clamp-1 transition">
+                                        {{ $borrowed['title'] ?? '-' }}
                                     </a>
                                     <p class="text-xs font-semibold text-slate-600 line-clamp-1 mt-1">
-                                        {{ $borrowed['author'] }}
+                                        {{ $borrowed['author'] ?? '-' }}
                                     </p>
                                     <p class="text-xs text-slate-500 mt-1">
-                                        Dipinjam: {{ $borrowed['borrowed_at'] }}
+                                        Dipinjam: {{ $borrowed['borrowed_at'] ?? '-' }}
                                     </p>
                                     <p class="text-xs text-slate-500 mt-0.5">
-                                        Berlaku hingga: {{ $borrowed['valid_until'] }}
+                                        Berlaku hingga: {{ $borrowed['valid_until'] ?? '-' }}
                                     </p>
                                     <div class="mt-2.5 flex items-center gap-2">
-                                        <a href="{{ $borrowed['read_url'] }}" class="px-3.5 py-1 rounded-full bg-[#B9DFEC] hover:bg-[#A6D4E4] text-white text-xs font-semibold transition">
-                                            Baca
-                                        </a>
-                                        <a href="{{ $borrowed['detail_url'] }}" class="px-3.5 py-1 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">
-                                            Detail
-                                        </a>
+                                        @if (!empty($borrowed['read_url']))
+                                            <a href="{{ $borrowed['read_url'] }}" class="px-3.5 py-1 rounded-full bg-[#B9DFEC] hover:bg-[#A6D4E4] text-white text-xs font-semibold transition">
+                                                Baca
+                                            </a>
+                                        @endif
+                                        @if (!empty($borrowed['detail_url']))
+                                            <a href="{{ $borrowed['detail_url'] }}" class="px-3.5 py-1 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">
+                                                Detail
+                                            </a>
+                                        @endif
                                     </div>
                                 </article>
                             @endforeach
 
-                            {{-- Kartu Tambah Buku --}}
                             <a
                                 href="#katalog-buku"
                                 class="aspect-[3/4] w-full rounded-xl border border-slate-300 bg-white hover:bg-[#FAF9F6] transition flex flex-col items-center justify-center gap-2 text-slate-400 hover:text-[#2C3E50]"
@@ -664,25 +635,25 @@
                         <div data-loan-panel="queued" class="loan-panel hidden grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-7 gap-y-10 items-start">
                             @forelse ($queuedBooks as $queued)
                                 <article class="group flex flex-col">
-                                    <a href="{{ $queued['detail_url'] }}" class="aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md transition duration-200 mb-3.5 block">
+                                    <a href="{{ $queued['detail_url'] ?? '#' }}" class="aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md transition duration-200 mb-3.5 block">
                                         <img
-                                            src="{{ asset($queued['cover']) }}"
-                                            alt="{{ $queued['title'] }}"
-                                            onerror="this.onerror=null; this.src='https://placehold.co/300x400/F8E5C2/2C3E50?text={{ urlencode($queued['title']) }}';"
+                                            src="{{ asset($queued['cover'] ?? 'images/book-3.png') }}"
+                                            alt="{{ $queued['title'] ?? 'Buku' }}"
+                                            onerror="this.onerror=null; this.src='https://placehold.co/300x400/F8E5C2/2C3E50?text={{ urlencode($queued['title'] ?? 'Buku') }}';"
                                             class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-200"
                                         >
                                     </a>
-                                    <a href="{{ $queued['detail_url'] }}" class="text-sm font-bold text-[#334155] hover:text-[#2563EB] line-clamp-1 transition">
-                                        {{ $queued['title'] }}
+                                    <a href="{{ $queued['detail_url'] ?? '#' }}" class="text-sm font-bold text-[#334155] hover:text-[#2563EB] line-clamp-1 transition">
+                                        {{ $queued['title'] ?? '-' }}
                                     </a>
                                     <p class="text-xs font-semibold text-slate-600 line-clamp-1 mt-1">
-                                        {{ $queued['author'] }}
+                                        {{ $queued['author'] ?? '-' }}
                                     </p>
                                     <p class="text-xs text-slate-500 mt-1">
                                         {{ $queued['status_text'] ?? 'Sedang mengantre.' }}
                                     </p>
                                     <p class="text-xs text-slate-500 mt-0.5">
-                                        Estimasi tersedia: {{ $queued['available_at'] }}
+                                        Estimasi tersedia: {{ $queued['available_at'] ?? '-' }}
                                     </p>
                                 </article>
                             @empty
@@ -700,25 +671,25 @@
                                     data-period="{{ $item['periode'] ?? 'all' }}"
                                     data-date="{{ $item['borrowed_at_iso'] ?? '' }}"
                                 >
-                                    <a href="{{ $item['detail_url'] }}" class="aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md transition duration-200 mb-3.5 block">
+                                    <a href="{{ $item['detail_url'] ?? '#' }}" class="aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group-hover:shadow-md transition duration-200 mb-3.5 block">
                                         <img
-                                            src="{{ asset($item['cover']) }}"
-                                            alt="{{ $item['title'] }}"
-                                            onerror="this.onerror=null; this.src='https://placehold.co/300x400/F8E5C2/2C3E50?text={{ urlencode($item['title']) }}';"
+                                            src="{{ asset($item['cover'] ?? 'images/book-3.png') }}"
+                                            alt="{{ $item['title'] ?? 'Buku' }}"
+                                            onerror="this.onerror=null; this.src='https://placehold.co/300x400/F8E5C2/2C3E50?text={{ urlencode($item['title'] ?? 'Buku') }}';"
                                             class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-200"
                                         >
                                     </a>
-                                    <a href="{{ $item['detail_url'] }}" class="text-sm font-bold text-[#334155] hover:text-[#2563EB] line-clamp-1 transition">
-                                        {{ $item['title'] }}
+                                    <a href="{{ $item['detail_url'] ?? '#' }}" class="text-sm font-bold text-[#334155] hover:text-[#2563EB] line-clamp-1 transition">
+                                        {{ $item['title'] ?? '-' }}
                                     </a>
                                     <p class="text-xs font-semibold text-slate-600 line-clamp-1 mt-1">
-                                        {{ $item['author'] }}
+                                        {{ $item['author'] ?? '-' }}
                                     </p>
                                     <p class="text-xs text-slate-500 mt-1">
-                                        Status: {{ ucfirst($item['status']) }}
+                                        Status: {{ ucfirst($item['status'] ?? '-') }}
                                     </p>
                                     <p class="text-xs text-slate-500 mt-0.5">
-                                        Dipinjam: {{ $item['borrowed_at'] }}
+                                        Dipinjam: {{ $item['borrowed_at'] ?? '-' }}
                                     </p>
                                     <p class="text-xs text-slate-500 mt-0.5">
                                         Dikembalikan: {{ $item['returned_at'] ?? '-' }}

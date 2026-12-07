@@ -44,6 +44,28 @@
             background-color: #FFFFFF;
         }
 
+        .reader-page-slot {
+            background-color: #FFFFFF;
+            transition: background-color 0.15s ease;
+        }
+
+        .book-spread-frame.is-warm,
+        .book-spread-frame.is-warm .reader-pages-grid,
+        .book-spread-frame.is-warm .reader-page-slot {
+            background-color: #FAF6EC;
+        }
+
+        .book-spread-frame.is-warm canvas {
+            filter: sepia(0.26) brightness(0.97) contrast(0.99);
+            mix-blend-mode: multiply;
+        }
+
+        .paper-tone-btn.is-selected {
+            ring: 2px solid #C8A064;
+            box-shadow: 0 0 0 2px #C8A064;
+            font-weight: 600;
+        }
+
         .reader-right-slot {
             display: none;
         }
@@ -105,7 +127,7 @@
                     ></div>
 
                     {{-- Halaman Kiri --}}
-                    <div class="relative flex flex-col justify-between min-w-0 p-3 sm:p-5 md:border-r md:border-slate-200/80 bg-white">
+                    <div class="reader-page-slot relative flex flex-col justify-between min-w-0 p-3 sm:p-5 md:border-r md:border-slate-200/80">
                         <div class="w-full flex items-center justify-center">
                             <canvas id="page-canvas-left" class="block w-full h-auto"></canvas>
                         </div>
@@ -116,7 +138,7 @@
                     </div>
 
                     {{-- Halaman Kanan --}}
-                    <div id="right-page-slot" class="reader-right-slot relative flex-col justify-between min-w-0 p-3 sm:p-5 bg-white">
+                    <div id="right-page-slot" class="reader-page-slot reader-right-slot relative flex-col justify-between min-w-0 p-3 sm:p-5">
                         <div class="w-full flex items-center justify-center">
                             <canvas id="page-canvas-right" class="block w-full h-auto"></canvas>
                         </div>
@@ -176,7 +198,7 @@
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs text-slate-600">Warna Kertas</span>
                     <div class="flex items-center gap-2">
-                        <button type="button" data-paper-tone="white" class="paper-tone-btn px-3 py-1 rounded-full border border-slate-300 bg-white text-xs cursor-pointer">Putih</button>
+                        <button type="button" data-paper-tone="white" class="paper-tone-btn is-selected px-3 py-1 rounded-full border border-slate-300 bg-white text-xs cursor-pointer">Putih</button>
                         <button type="button" data-paper-tone="warm" class="paper-tone-btn px-3 py-1 rounded-full border border-amber-200 bg-[#FAF6EC] text-xs cursor-pointer">Hangat</button>
                     </div>
                 </div>
@@ -551,12 +573,13 @@
             renderCurrentView(currentPage);
         });
 
-        document.querySelectorAll('.paper-tone-btn').forEach((btn) => {
+        const paperToneButtons = Array.from(document.querySelectorAll('.paper-tone-btn'));
+        paperToneButtons.forEach((btn) => {
             btn.addEventListener('click', () => {
                 const isWarm = btn.dataset.paperTone === 'warm';
-                const tone = isWarm ? '#FAF6EC' : '#FFFFFF';
-                paperFrame.style.backgroundColor = tone;
-                pagesContainer.style.backgroundColor = tone;
+                paperFrame.classList.toggle('is-warm', isWarm);
+                paperToneButtons.forEach((item) => item.classList.remove('is-selected'));
+                btn.classList.add('is-selected');
             });
         });
 
